@@ -203,6 +203,29 @@
   to = "/ceramic/"
   status = 301
 
+# Leftover Shopify paths. Every specific /pages/ rule above must stay first,
+# or this wildcard would send those service pages to the homepage.
+# Netlify matches a path with or without a trailing slash, so the rules above
+# already cover /pages/reviews/ and the other slashed forms.
+# force is set only on these legacy paths: they are not real pages.
+[[redirects]]
+  from = "/pages/*"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/collections/*"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/products/*"
+  to = "/"
+  status = 301
+  force = true
+
 # Suggested hub URL. The real ceramic page stays at /ceramic/.
 [[redirects]]
   from = "/services/ceramic-coating"
