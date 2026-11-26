@@ -6,15 +6,32 @@
 [build.processing]
   ignore_html_forms = false
 
+# Legacy Shopify paths. Both slash forms go to a different page, so these
+# are not trailing-slash rules on the same path. force is only on these
+# three legacy paths (and the catch-alls further down).
 [[redirects]]
   from = "/pages/luxury-car-detailing-surrey"
-  to = "/detailing/"
+  to = "/locations/surrey/"
   status = 301
+  force = true
+
+[[redirects]]
+  from = "/pages/luxury-car-detailing-surrey/"
+  to = "/locations/surrey/"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/pages/bodykit-installation-london-surrey"
   to = "/bodykits/"
   status = 301
+  force = true
+
+[[redirects]]
+  from = "/pages/bodykit-installation-london-surrey/"
+  to = "/bodykits/"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/pages/gallery"
@@ -30,6 +47,13 @@
   from = "/pages/reviews"
   to = "/reviews/"
   status = 301
+  force = true
+
+[[redirects]]
+  from = "/pages/reviews/"
+  to = "/reviews/"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/pages/contact"
@@ -205,9 +229,10 @@
 
 # Leftover Shopify paths. Every specific /pages/ rule above must stay first,
 # or this wildcard would send those service pages to the homepage.
-# Netlify matches a path with or without a trailing slash, so the rules above
-# already cover /pages/reviews/ and the other slashed forms.
-# force is set only on these legacy paths: they are not real pages.
+# The three legacy paths at the top are listed with and without a slash.
+# Other specific rules are not duplicated: Netlify matches /page and /page/
+# as the same path, and a rule that sends a path to itself will loop.
+# force on the catch-alls stays, because these are not real pages.
 [[redirects]]
   from = "/pages/*"
   to = "/"
