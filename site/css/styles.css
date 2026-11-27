@@ -2410,27 +2410,57 @@ body.lightbox-open { overflow: hidden; }
   font-size: 13px;
   line-height: 1.4;
 }
-.page-bodykits .dx-enquire fieldset.kit-sourced {
+.page-bodykits .dx-enquire details.kit-sourced {
   margin: 0;
   padding: 0;
   border: 0;
   min-width: 0;
 }
-.page-bodykits .dx-enquire fieldset.kit-sourced legend {
-  padding: 0;
-  margin: 0 0 8px;
+.page-bodykits .dx-enquire details.kit-sourced summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 2px 0;
+  list-style: none;
+  cursor: pointer;
   color: #fff;
   font: 700 13px "Barlow Condensed", Oswald, "Arial Narrow", sans-serif;
   letter-spacing: 2px;
   text-transform: uppercase;
 }
-.page-bodykits .dx-enquire .kit-sourced-options {
+.page-bodykits .dx-enquire details.kit-sourced summary::-webkit-details-marker { display: none; }
+.page-bodykits .dx-enquire details.kit-sourced summary::marker { content: ""; }
+.page-bodykits .dx-enquire details.kit-sourced summary:focus-visible {
+  outline: 2px solid rgba(229, 28, 36, 0.6);
+  outline-offset: 3px;
+}
+.page-bodykits .dx-enquire .kit-sourced-title { grid-area: 1 / 1; }
+.page-bodykits .dx-enquire .kit-sourced-arrow { grid-area: 1 / 2; }
+.page-bodykits .dx-enquire .kit-sourced-choice {
+  grid-area: 2 / 1 / 3 / -1;
+  color: #d7d7d7;
+  font: 400 14px Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.page-bodykits .dx-enquire details.kit-sourced[open] .kit-sourced-choice { display: none; }
+.page-bodykits .dx-enquire .kit-sourced-arrow {
+  width: 16px;
+  height: 16px;
+  color: #fff;
+  transition: transform 0.2s ease;
+}
+.page-bodykits .dx-enquire details.kit-sourced[open] .kit-sourced-arrow { transform: rotate(180deg); }
+.page-bodykits .dx-enquire details.kit-sourced summary:hover .kit-sourced-arrow { color: #e51c24; }
+.page-bodykits .dx-enquire details.kit-sourced[open] .kit-sourced-options {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
+  margin-top: 10px;
 }
-.page-bodykits .dx-enquire fieldset.kit-sourced label {
+.page-bodykits .dx-enquire details.kit-sourced label {
   flex-direction: row;
   align-items: center;
   gap: 8px;
@@ -2442,7 +2472,7 @@ body.lightbox-open { overflow: hidden; }
   line-height: 1.35;
   cursor: pointer;
 }
-.page-bodykits .dx-enquire fieldset.kit-sourced input {
+.page-bodykits .dx-enquire details.kit-sourced input {
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
@@ -2453,7 +2483,7 @@ body.lightbox-open { overflow: hidden; }
   background: transparent;
   accent-color: #e51c24;
 }
-.page-bodykits .dx-enquire fieldset.kit-sourced input:focus {
+.page-bodykits .dx-enquire details.kit-sourced input:focus {
   border: 0;
   box-shadow: none;
   outline: 2px solid rgba(229, 28, 36, 0.6);
@@ -2849,7 +2879,7 @@ body.lightbox-open { overflow: hidden; }
   .dx-phone > span,
   .dx-form-note,
   .blog-card time,
-  .page-bodykits .dx-enquire fieldset.kit-sourced legend { font-size: 12px; }
+  .page-bodykits .dx-enquire details.kit-sourced summary { font-size: 12px; }
 }
 
 /* Bodykit page. Scoped so ceramic, detailing, and the homepage keep their own styles. */
@@ -3503,7 +3533,7 @@ body.lightbox-open { overflow: hidden; }
   .page-bodykits .dx-enquire textarea,
   .page-bodykits .dx-enquire select,
   .page-bodykits .dx-phone > span,
-  .page-bodykits .dx-enquire fieldset.kit-sourced legend,
+  .page-bodykits .dx-enquire details.kit-sourced summary,
   .page-bodykits .dx-enquire button.dx-btn,
   .page-bodykits .dx-form-note {
     font-size: 14px;

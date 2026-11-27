@@ -14,7 +14,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
-  <link rel="stylesheet" href="/css/styles.css?v=gap50">
+  <link rel="stylesheet" href="/css/styles.css?v=gap53">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -436,18 +436,26 @@
           <label>Year<input name="year" inputmode="numeric" maxlength="4" pattern="(19|20)[0-9]{2}" title="Four-digit year, for example 2022" placeholder="e.g. 2022"></label>
           <label>Email<input required type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>
           <label>Phone<span class="dx-phone"><span>+44</span><input required type="tel" name="phone" autocomplete="tel" placeholder="e.g. 7123 456789"></span></label>
-          <fieldset class="kit-sourced dx-span">
-            <legend>What style are you looking for?</legend>
-            <div class="kit-sourced-options">
+          <details class="kit-sourced dx-span" name="bodykit-choice">
+            <summary>
+              <span id="style-label" class="kit-sourced-title">What style are you looking for?</span>
+              <span class="kit-sourced-choice" hidden></span>
+              <svg class="kit-sourced-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </summary>
+            <div class="kit-sourced-options" role="radiogroup" aria-labelledby="style-label">
               <label><input required type="radio" name="style" value="Subtle and sporty enhancements"> Subtle and sporty enhancements</label>
               <label><input type="radio" name="style" value="More aggressive styling"> More aggressive styling</label>
               <label><input type="radio" name="style" value="Premium vehicle transformation"> Premium vehicle transformation</label>
               <label><input type="radio" name="style" value="Not sure – looking for inspiration"> Not sure – looking for inspiration</label>
             </div>
-          </fieldset>
-          <fieldset class="kit-sourced dx-span">
-            <legend>Approximate budget</legend>
-            <div class="kit-sourced-options">
+          </details>
+          <details class="kit-sourced dx-span" name="bodykit-choice">
+            <summary>
+              <span id="budget-label" class="kit-sourced-title">Approximate budget</span>
+              <span class="kit-sourced-choice" hidden></span>
+              <svg class="kit-sourced-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </summary>
+            <div class="kit-sourced-options" role="radiogroup" aria-labelledby="budget-label">
               <label><input required type="radio" name="budget" value="£500–£1,000"> £500–£1,000</label>
               <label><input type="radio" name="budget" value="£1,000–£2,000"> £1,000–£2,000</label>
               <label><input type="radio" name="budget" value="£2,000–£3,000"> £2,000–£3,000</label>
@@ -455,15 +463,19 @@
               <label><input type="radio" name="budget" value="£5,000+"> £5,000+</label>
               <label><input type="radio" name="budget" value="Flexible depending on options"> Flexible depending on options</label>
             </div>
-          </fieldset>
-          <fieldset class="kit-sourced dx-span">
-            <legend>Service required</legend>
-            <div class="kit-sourced-options">
+          </details>
+          <details class="kit-sourced dx-span" name="bodykit-choice">
+            <summary>
+              <span id="service-label" class="kit-sourced-title">Service required</span>
+              <span class="kit-sourced-choice" hidden></span>
+              <svg class="kit-sourced-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </summary>
+            <div class="kit-sourced-options" role="radiogroup" aria-labelledby="service-label">
               <label><input required type="radio" name="service-required" value="Supply and professional fitting"> Supply and professional fitting</label>
               <label><input type="radio" name="service-required" value="Supply only"> Supply only</label>
               <label><input type="radio" name="service-required" value="Fitting a kit I already own"> Fitting a kit I already own</label>
             </div>
-          </fieldset>
+          </details>
           <label class="dx-span">Booking enquiry<textarea required name="message" placeholder="Tell us about your enquiry..."></textarea></label>
           <label class="dx-span">How would you like to be contacted?
             <select name="contact-method">
@@ -523,5 +535,25 @@
     <p class="fine">FX Detailing LTD · Charlwood, Surrey</p>
   </footer>
   <script src="/js/site.js?v=3" defer></script>
+  <script>
+    (function () {
+      var groups = document.querySelectorAll("details.kit-sourced");
+      groups.forEach(function (details) {
+        var choice = details.querySelector(".kit-sourced-choice");
+        details.addEventListener("change", function (event) {
+          var input = event.target;
+          if (!input || input.type !== "radio" || !input.checked || !choice) return;
+          choice.textContent = input.value;
+          choice.hidden = false;
+        });
+      });
+      var form = document.querySelector('form[name="bodykits"]');
+      if (!form) return;
+      form.addEventListener("invalid", function (event) {
+        var details = event.target.closest && event.target.closest("details.kit-sourced");
+        if (details) details.open = true;
+      }, true);
+    })();
+  </script>
 </body>
 </html>
