@@ -55,6 +55,51 @@ function kitSourcedAnswer(value) {
   return "";
 }
 
+const STYLE_OPTIONS = [
+  "Subtle and sporty enhancements",
+  "More aggressive styling",
+  "Premium vehicle transformation",
+  "Not sure – looking for inspiration"
+];
+
+const BUDGET_OPTIONS = [
+  "£500–£1,000",
+  "£1,000–£2,000",
+  "£2,000–£3,000",
+  "£3,000–£5,000",
+  "£5,000+",
+  "Flexible depending on options"
+];
+
+const SERVICE_OPTIONS = [
+  "Supply and professional fitting",
+  "Supply only",
+  "Fitting a kit I already own"
+];
+
+function choiceAnswer(value, options) {
+  const answer = cleanLine(value, 80).toLowerCase();
+  for (let i = 0; i < options.length; i++) {
+    if (options[i].toLowerCase() === answer) return options[i];
+  }
+  return "";
+}
+
+function yearAnswer(value) {
+  const answer = cleanLine(value, 4);
+  return /^(19|20)\d{2}$/.test(answer) ? answer : "";
+}
+
+function detailLines(enquiry) {
+  const lines = [];
+  if (enquiry.year) lines.push("Year: " + enquiry.year);
+  if (enquiry.style) lines.push("Style: " + enquiry.style);
+  if (enquiry.budget) lines.push("Budget: " + enquiry.budget);
+  if (enquiry.serviceRequired) lines.push("Service required: " + enquiry.serviceRequired);
+  else if (enquiry.kitSourced) lines.push("Kit already sourced: " + enquiry.kitSourced);
+  return lines;
+}
+
 function newsletterAnswer(value) {
   const answer = cleanLine(value, 8).toLowerCase();
   if (answer === "yes") return "Yes";
@@ -117,6 +162,10 @@ function prepareSend(event) {
     lastName: cleanLine(fieldValue(data, "last-name"), 80),
     vehicle: cleanLine(fieldValue(data, "vehicle"), 160),
     registration: cleanLine(fieldValue(data, "registration"), 20),
+    year: yearAnswer(fieldValue(data, "year")),
+    style: choiceAnswer(fieldValue(data, "style"), STYLE_OPTIONS),
+    budget: choiceAnswer(fieldValue(data, "budget"), BUDGET_OPTIONS),
+    serviceRequired: choiceAnswer(fieldValue(data, "service-required"), SERVICE_OPTIONS),
     kitSourced: kitSourcedAnswer(fieldValue(data, "kit-sourced")),
     phone: cleanLine(fieldValue(data, "phone"), 40),
     contactMethod: cleanLine(fieldValue(data, "contact-method"), 40),
@@ -128,6 +177,8 @@ function prepareSend(event) {
   const thanks = pageThanks(page);
   const notes = [];
   if (enquiry.message) notes.push(enquiry.message);
+  const details = detailLines(enquiry);
+  if (details.length) notes.push(details.join("\n"));
   if (enquiry.contactMethod) notes.push("Contact method: " + enquiry.contactMethod);
   const record = {
     name: [enquiry.firstName, enquiry.lastName].filter(Boolean).join(" "),
@@ -188,7 +239,7 @@ function buildAcknowledgement(enquiry, thanks) {
   if (enquiry.phone) lines.push("Phone: " + enquiry.phone);
   if (enquiry.vehicle) lines.push("Vehicle: " + enquiry.vehicle);
   if (enquiry.registration) lines.push("Registration: " + enquiry.registration);
-  if (enquiry.kitSourced) lines.push("Kit already sourced: " + enquiry.kitSourced);
+  detailLines(enquiry).forEach(function (line) { lines.push(line); });
   if (enquiry.contactMethod) lines.push("How you would like to be contacted: " + enquiry.contactMethod);
   if (enquiry.newsletter) lines.push("Monthly newsletter: " + enquiry.newsletter);
 
@@ -200,7 +251,7 @@ function buildAcknowledgement(enquiry, thanks) {
   if (enquiry.phone) details.push("Phone: " + escapeHtml(enquiry.phone));
   if (enquiry.vehicle) details.push("Vehicle: " + escapeHtml(enquiry.vehicle));
   if (enquiry.registration) details.push("Registration: " + escapeHtml(enquiry.registration));
-  if (enquiry.kitSourced) details.push("Kit already sourced: " + escapeHtml(enquiry.kitSourced));
+  detailLines(enquiry).forEach(function (line) { details.push(escapeHtml(line)); });
   if (enquiry.contactMethod) details.push("How you would like to be contacted: " + escapeHtml(enquiry.contactMethod));
   if (enquiry.newsletter) details.push("Monthly newsletter: " + escapeHtml(enquiry.newsletter));
 
@@ -231,7 +282,7 @@ function buildNotification(enquiry, email, formName, page, thanks) {
   if (enquiry.phone) lines.push("Phone: " + enquiry.phone);
   if (enquiry.vehicle) lines.push("Vehicle: " + enquiry.vehicle);
   if (enquiry.registration) lines.push("Registration: " + enquiry.registration);
-  if (enquiry.kitSourced) lines.push("Kit already sourced: " + enquiry.kitSourced);
+  detailLines(enquiry).forEach(function (line) { lines.push(line); });
   if (enquiry.contactMethod) lines.push("How they would like to be contacted: " + enquiry.contactMethod);
   if (enquiry.newsletter) lines.push("Monthly newsletter: " + enquiry.newsletter);
   lines.push("", "Message:", enquiry.message || "", "", signatureText());
@@ -243,7 +294,7 @@ function buildNotification(enquiry, email, formName, page, thanks) {
   if (enquiry.phone) details.push("Phone: " + escapeHtml(enquiry.phone));
   if (enquiry.vehicle) details.push("Vehicle: " + escapeHtml(enquiry.vehicle));
   if (enquiry.registration) details.push("Registration: " + escapeHtml(enquiry.registration));
-  if (enquiry.kitSourced) details.push("Kit already sourced: " + escapeHtml(enquiry.kitSourced));
+  detailLines(enquiry).forEach(function (line) { details.push(escapeHtml(line)); });
   if (enquiry.contactMethod) details.push("How they would like to be contacted: " + escapeHtml(enquiry.contactMethod));
   if (enquiry.newsletter) details.push("Monthly newsletter: " + escapeHtml(enquiry.newsletter));
 

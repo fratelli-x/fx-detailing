@@ -191,7 +191,7 @@ function field(preamble, label) {
   const match = source.match(new RegExp("(?:^|\\s)" + escaped + "\\s*:\\s*([^\\n]+)", "i"));
   if (!match) return "";
   return match[1]
-    .split(/\s+(?=(?:Name|Full name|Customer name|Customer|Email|E-mail|Phone|Telephone|Mobile|Contact number|Vehicle|Car|Vehicle details|Registration|Vehicle registration|Number plate|Reg|Page|Form|Message|You wrote|Your message|Enquiry|Notes|How they would like to be contacted|How you would like to be contacted|Contact method|Preferred contact|Contact preference|Kit already sourced|Monthly newsletter)\s*:)/i)[0]
+    .split(/\s+(?=(?:Name|Full name|Customer name|Customer|Email|E-mail|Phone|Telephone|Mobile|Contact number|Vehicle|Car|Vehicle details|Registration|Vehicle registration|Number plate|Reg|Year|Style|Budget|Service required|Page|Form|Message|You wrote|Your message|Enquiry|Notes|How they would like to be contacted|How you would like to be contacted|Contact method|Preferred contact|Contact preference|Kit already sourced|Monthly newsletter)\s*:)/i)[0]
     .trim();
 }
 
@@ -272,10 +272,25 @@ function serviceFrom(preamble, subject) {
   return SUBJECT_SERVICE[subject] || SUBJECT_SERVICE[bareSubject(subject)] || "";
 }
 
-function buildNotes(message, contactMethod) {
+function stylingNotes(preamble) {
+  const lines = [];
+  const year = cleanLine(field(preamble, "Year"), 4);
+  const style = cleanLine(field(preamble, "Style"), 80);
+  const budget = cleanLine(field(preamble, "Budget"), 80);
+  const serviceRequired = cleanLine(field(preamble, "Service required"), 80);
+  if (/^(19|20)\d{2}$/.test(year)) lines.push("Year: " + year);
+  if (style) lines.push("Style: " + style);
+  if (budget) lines.push("Budget: " + budget);
+  if (serviceRequired) lines.push("Service required: " + serviceRequired);
+  return lines;
+}
+
+function buildNotes(message, contactMethod, preamble) {
   const notes = [];
   const body = tidyMessage(message);
   if (body) notes.push(body);
+  const styling = stylingNotes(preamble);
+  if (styling.length) notes.push(styling.join("\n"));
   if (contactMethod) notes.push("Contact method: " + contactMethod);
   return notes.join("\n\n");
 }
@@ -348,7 +363,7 @@ function parseEnquiryEmail(email) {
     vehicle: cleanLine(fieldAny(parts.preamble, ["Vehicle", "Car", "Vehicle details"]), 160),
     service: serviceFrom(parts.preamble, subject),
     source: "Website Form",
-    notes: buildNotes(tidyMessage(parts.message), contactMethod),
+    notes: buildNotes(tidyMessage(parts.message), contactMethod, parts.preamble),
     registration: registration,
     newsletter: newsletter,
     status: statusFor(createdAt),

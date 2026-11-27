@@ -2426,9 +2426,9 @@ body.lightbox-open { overflow: hidden; }
 }
 .page-bodykits .dx-enquire .kit-sourced-options {
   display: flex;
-  align-items: center;
-  gap: 22px;
-  min-height: 40px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }
 .page-bodykits .dx-enquire fieldset.kit-sourced label {
   flex-direction: row;
@@ -2439,6 +2439,8 @@ body.lightbox-open { overflow: hidden; }
   text-transform: none;
   font-weight: 400;
   font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+  line-height: 1.35;
+  cursor: pointer;
 }
 .page-bodykits .dx-enquire fieldset.kit-sourced input {
   width: 16px;

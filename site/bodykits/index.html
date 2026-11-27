@@ -14,7 +14,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
-  <link rel="stylesheet" href="/css/styles.css?v=gap48">
+  <link rel="stylesheet" href="/css/styles.css?v=gap50">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -431,15 +431,37 @@
           <p class="honeypot"><label>Don’t fill this out <input name="bot-field" type="text" tabindex="-1" autocomplete="off"></label></p>
           <label>First name<input required name="first-name" autocomplete="given-name" placeholder="First name"></label>
           <label>Last name<input required name="last-name" autocomplete="family-name" placeholder="Last name"></label>
-          <label>Vehicle make &amp; model<input required name="vehicle" autocomplete="off" placeholder="e.g. Porsche 911 GT3"></label>
+          <label class="dx-span">Vehicle make &amp; model<input required name="vehicle" autocomplete="off" placeholder="e.g. Porsche 911 GT3"></label>
           <label>Car registration<input name="registration" autocomplete="off" placeholder="e.g. AB12 CDE"></label>
+          <label>Year<input name="year" inputmode="numeric" maxlength="4" pattern="(19|20)[0-9]{2}" title="Four-digit year, for example 2022" placeholder="e.g. 2022"></label>
           <label>Email<input required type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>
           <label>Phone<span class="dx-phone"><span>+44</span><input required type="tel" name="phone" autocomplete="tel" placeholder="e.g. 7123 456789"></span></label>
           <fieldset class="kit-sourced dx-span">
-            <legend>Have you already sourced a kit?</legend>
+            <legend>What style are you looking for?</legend>
             <div class="kit-sourced-options">
-              <label><input required type="radio" name="kit-sourced" value="yes"> Yes</label>
-              <label><input type="radio" name="kit-sourced" value="no"> No/Source Me a Kit</label>
+              <label><input required type="radio" name="style" value="Subtle and sporty enhancements"> Subtle and sporty enhancements</label>
+              <label><input type="radio" name="style" value="More aggressive styling"> More aggressive styling</label>
+              <label><input type="radio" name="style" value="Premium vehicle transformation"> Premium vehicle transformation</label>
+              <label><input type="radio" name="style" value="Not sure – looking for inspiration"> Not sure – looking for inspiration</label>
+            </div>
+          </fieldset>
+          <fieldset class="kit-sourced dx-span">
+            <legend>Approximate budget</legend>
+            <div class="kit-sourced-options">
+              <label><input required type="radio" name="budget" value="£500–£1,000"> £500–£1,000</label>
+              <label><input type="radio" name="budget" value="£1,000–£2,000"> £1,000–£2,000</label>
+              <label><input type="radio" name="budget" value="£2,000–£3,000"> £2,000–£3,000</label>
+              <label><input type="radio" name="budget" value="£3,000–£5,000"> £3,000–£5,000</label>
+              <label><input type="radio" name="budget" value="£5,000+"> £5,000+</label>
+              <label><input type="radio" name="budget" value="Flexible depending on options"> Flexible depending on options</label>
+            </div>
+          </fieldset>
+          <fieldset class="kit-sourced dx-span">
+            <legend>Service required</legend>
+            <div class="kit-sourced-options">
+              <label><input required type="radio" name="service-required" value="Supply and professional fitting"> Supply and professional fitting</label>
+              <label><input type="radio" name="service-required" value="Supply only"> Supply only</label>
+              <label><input type="radio" name="service-required" value="Fitting a kit I already own"> Fitting a kit I already own</label>
             </div>
           </fieldset>
           <label class="dx-span">Booking enquiry<textarea required name="message" placeholder="Tell us about your enquiry..."></textarea></label>
