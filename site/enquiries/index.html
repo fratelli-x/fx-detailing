@@ -93,10 +93,20 @@
       color: #ffffff;
       border-color: #4a4a4a;
     }
+    .inbox-page main button#inbox-view-in-discussions {
+      background: #c47b12;
+      color: #ffffff;
+      border-color: #c47b12;
+    }
     .inbox-page main button#inbox-view-quoted {
       background: #0c3d7a;
       color: #ffffff;
       border-color: #0c3d7a;
+    }
+    .inbox-page main button#inbox-view-booking-soon {
+      background: #0e7c86;
+      color: #ffffff;
+      border-color: #0e7c86;
     }
     .inbox-page main button#inbox-view-booked {
       background: #0e5c34;
@@ -345,12 +355,16 @@
     }
     .inbox-table tr.is-new td { background: #ffffff; color: #141414; }
     .inbox-table tr.is-replied td { background: #4a4a4a; color: #ffffff; }
+    .inbox-table tr.is-in-discussions td { background: #c47b12; color: #ffffff; }
     .inbox-table tr.is-quoted td { background: #0c3d7a; color: #ffffff; }
+    .inbox-table tr.is-booking-soon td { background: #0e7c86; color: #ffffff; }
     .inbox-table tr.is-booked td { background: #0e5c34; color: #ffffff; }
     .inbox-table tr.is-completed td { background: #111111; color: #ffffff; }
     .inbox-table tr.is-new a { color: #141414; }
     .inbox-table tr.is-replied a,
+    .inbox-table tr.is-in-discussions a,
     .inbox-table tr.is-quoted a,
+    .inbox-table tr.is-booking-soon a,
     .inbox-table tr.is-booked a { color: #ffffff; }
     .inbox-table tr.is-completed a { color: #ffffff; }
     .inbox-table tr.is-new .inbox-status-select {
@@ -367,11 +381,25 @@
       border-color: #ffffff;
       color-scheme: dark;
     }
+    .inbox-table tr.is-in-discussions .inbox-status-select {
+      background: #c47b12;
+      color: #ffffff;
+      -webkit-text-fill-color: #ffffff;
+      border-color: #ffe3b8;
+      color-scheme: dark;
+    }
     .inbox-table tr.is-quoted .inbox-status-select {
       background: #0c3d7a;
       color: #ffffff;
       -webkit-text-fill-color: #ffffff;
       border-color: #d6e4f7;
+      color-scheme: dark;
+    }
+    .inbox-table tr.is-booking-soon .inbox-status-select {
+      background: #0e7c86;
+      color: #ffffff;
+      -webkit-text-fill-color: #ffffff;
+      border-color: #d4f4f6;
       color-scheme: dark;
     }
     .inbox-table tr.is-booked .inbox-status-select {
@@ -667,7 +695,9 @@
     #inbox-add-popup .inbox-add { width: 100%; max-width: none; }
     .inbox-popup-panel.is-new { background: #ffffff; color: #141414; }
     .inbox-popup-panel.is-replied { background: #4a4a4a; color: #ffffff; }
+    .inbox-popup-panel.is-in-discussions { background: #c47b12; color: #ffffff; }
     .inbox-popup-panel.is-quoted { background: #0c3d7a; color: #ffffff; }
+    .inbox-popup-panel.is-booking-soon { background: #0e7c86; color: #ffffff; }
     .inbox-popup-panel.is-booked { background: #0e5c34; color: #ffffff; }
     .inbox-popup-panel.is-completed { background: #111111; color: #ffffff; }
     .inbox-popup-panel.is-not-interested { background: #e10600; color: #ffffff; }
@@ -677,12 +707,24 @@
     .inbox-popup-panel.is-replied dd,
     .inbox-popup-panel.is-replied label,
     .inbox-popup-panel.is-replied a,
+    .inbox-popup-panel.is-in-discussions h2,
+    .inbox-popup-panel.is-in-discussions p,
+    .inbox-popup-panel.is-in-discussions dt,
+    .inbox-popup-panel.is-in-discussions dd,
+    .inbox-popup-panel.is-in-discussions label,
+    .inbox-popup-panel.is-in-discussions a,
     .inbox-popup-panel.is-quoted h2,
     .inbox-popup-panel.is-quoted p,
     .inbox-popup-panel.is-quoted dt,
     .inbox-popup-panel.is-quoted dd,
     .inbox-popup-panel.is-quoted label,
     .inbox-popup-panel.is-quoted a,
+    .inbox-popup-panel.is-booking-soon h2,
+    .inbox-popup-panel.is-booking-soon p,
+    .inbox-popup-panel.is-booking-soon dt,
+    .inbox-popup-panel.is-booking-soon dd,
+    .inbox-popup-panel.is-booking-soon label,
+    .inbox-popup-panel.is-booking-soon a,
     .inbox-popup-panel.is-booked h2,
     .inbox-popup-panel.is-booked p,
     .inbox-popup-panel.is-booked dt,
@@ -715,11 +757,25 @@
       border-color: #ffffff;
       color-scheme: dark;
     }
+    .inbox-popup-panel.is-in-discussions select {
+      background: #c47b12;
+      color: #ffffff;
+      -webkit-text-fill-color: #ffffff;
+      border-color: #ffe3b8;
+      color-scheme: dark;
+    }
     .inbox-popup-panel.is-quoted select {
       background: #0c3d7a;
       color: #ffffff;
       -webkit-text-fill-color: #ffffff;
       border-color: #d6e4f7;
+      color-scheme: dark;
+    }
+    .inbox-popup-panel.is-booking-soon select {
+      background: #0e7c86;
+      color: #ffffff;
+      -webkit-text-fill-color: #ffffff;
+      border-color: #d4f4f6;
       color-scheme: dark;
     }
     .inbox-popup-panel.is-booked select {
@@ -743,7 +799,9 @@
       border-color: #ffffff;
       color-scheme: dark;
     }
+    .inbox-popup-panel.is-in-discussions .inbox-error,
     .inbox-popup-panel.is-quoted .inbox-error,
+    .inbox-popup-panel.is-booking-soon .inbox-error,
     .inbox-popup-panel.is-booked .inbox-error { color: #ffd2d2; }
     .inbox-popup-panel.is-replied .inbox-error,
     .inbox-popup-panel.is-completed .inbox-error { color: #ffffff; }
@@ -938,7 +996,9 @@
         <button type="button" class="inbox-view" id="inbox-view-main" data-view="main" aria-pressed="true"><span class="inbox-view-label">Inbox</span><span class="inbox-view-count">0</span></button>
         <button type="button" class="inbox-view" id="inbox-view-new" data-view="new" aria-pressed="false"><span class="inbox-view-label">New</span><span class="inbox-view-count">0</span></button>
         <button type="button" class="inbox-view" id="inbox-view-replied" data-view="replied" aria-pressed="false"><span class="inbox-view-label">Replied</span><span class="inbox-view-count">0</span></button>
+        <button type="button" class="inbox-view" id="inbox-view-in-discussions" data-view="in-discussions" aria-pressed="false"><span class="inbox-view-label">In Discussions</span><span class="inbox-view-count">0</span></button>
         <button type="button" class="inbox-view" id="inbox-view-quoted" data-view="quoted" aria-pressed="false"><span class="inbox-view-label">Quoted</span><span class="inbox-view-count">0</span></button>
+        <button type="button" class="inbox-view" id="inbox-view-booking-soon" data-view="booking-soon" aria-pressed="false"><span class="inbox-view-label">Booking Soon</span><span class="inbox-view-count">0</span></button>
         <button type="button" class="inbox-view" id="inbox-view-booked" data-view="booked" aria-pressed="false"><span class="inbox-view-label">Booked</span><span class="inbox-view-count">0</span></button>
         <button type="button" class="inbox-view" id="inbox-view-completed" data-view="completed" aria-pressed="false"><span class="inbox-view-label">Completed</span><span class="inbox-view-count">0</span></button>
         <button type="button" class="inbox-view" id="inbox-view-parked" data-view="not-interested" aria-pressed="false"><span class="inbox-view-label">Not Interested</span><span class="inbox-view-count">0</span></button>
@@ -1127,7 +1187,7 @@
       }
 
       var KEY = "fxEnquiriesPassword";
-      var STATUSES = ["New", "Replied", "Quoted", "Booked", "Completed", "Not Interested"];
+      var STATUSES = ["New", "Replied", "In Discussions", "Quoted", "Booking Soon", "Booked", "Completed", "Not Interested"];
 
       function statusName(value) {
         var text = value == null ? "" : String(value);
@@ -1145,7 +1205,7 @@
       }
 
       var inboxView = "main";
-      var INBOX_VIEWS = ["main", "new", "replied", "quoted", "booked", "completed", "not-interested"];
+      var INBOX_VIEWS = ["main", "new", "replied", "in-discussions", "quoted", "booking-soon", "booked", "completed", "not-interested"];
 
       function viewStatus(row) {
         var status = text(row && row.status);
@@ -1155,10 +1215,12 @@
       function rowInView(row, view) {
         if (!row || isDeletedStatus(row)) return false;
         var status = viewStatus(row);
-        if (view === "main") return status === "New" || status === "Replied" || status === "Quoted" || status === "Booked";
+        if (view === "main") return status === "New" || status === "Replied" || status === "In Discussions" || status === "Quoted" || status === "Booking Soon" || status === "Booked";
         if (view === "new") return status === "New";
         if (view === "replied") return status === "Replied";
+        if (view === "in-discussions") return status === "In Discussions";
         if (view === "quoted") return status === "Quoted";
+        if (view === "booking-soon") return status === "Booking Soon";
         if (view === "booked") return status === "Booked";
         if (view === "completed") return status === "Completed";
         if (view === "not-interested") return status === "Not Interested";
@@ -1261,7 +1323,9 @@
       function emptyFolderMessage() {
         if (inboxView === "new") return "No New enquiries.";
         if (inboxView === "replied") return "No Replied enquiries.";
+        if (inboxView === "in-discussions") return "No In Discussions enquiries.";
         if (inboxView === "quoted") return "No Quoted enquiries.";
+        if (inboxView === "booking-soon") return "No Booking Soon enquiries.";
         if (inboxView === "booked") return "No Booked enquiries.";
         if (inboxView === "completed") return "No Completed enquiries.";
         if (inboxView === "not-interested") return "No Not Interested enquiries.";
@@ -1276,7 +1340,7 @@
       function paintPopup(row) {
         var panel = document.querySelector("#inbox-popup .inbox-popup-panel");
         if (!panel) return;
-        panel.classList.remove("is-new", "is-replied", "is-quoted", "is-booked", "is-completed", "is-not-interested");
+        panel.classList.remove("is-new", "is-replied", "is-in-discussions", "is-quoted", "is-booking-soon", "is-booked", "is-completed", "is-not-interested");
         if (row) panel.classList.add(statusClass(row.status));
       }
       var gate = document.getElementById("inbox-gate");
