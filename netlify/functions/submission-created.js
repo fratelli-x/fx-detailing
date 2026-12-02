@@ -77,6 +77,12 @@ const SERVICE_OPTIONS = [
   "Fitting a kit I already own"
 ];
 
+const BODY_KIT_TYPE_OPTIONS = [
+  "Gloss Black",
+  "Carbon Style",
+  "Real Carbon"
+];
+
 function choiceAnswer(value, options) {
   const answer = cleanLine(value, 80).toLowerCase();
   for (let i = 0; i < options.length; i++) {
@@ -94,6 +100,7 @@ function detailLines(enquiry) {
   const lines = [];
   if (enquiry.year) lines.push("Year: " + enquiry.year);
   if (enquiry.style) lines.push("Style: " + enquiry.style);
+  if (enquiry.bodyKitType) lines.push("Body kit type: " + enquiry.bodyKitType);
   if (enquiry.budget) lines.push("Budget: " + enquiry.budget);
   if (enquiry.serviceRequired) lines.push("Service required: " + enquiry.serviceRequired);
   else if (enquiry.kitSourced) lines.push("Kit already sourced: " + enquiry.kitSourced);
@@ -164,6 +171,7 @@ function prepareSend(event) {
     registration: cleanLine(fieldValue(data, "registration"), 20),
     year: yearAnswer(fieldValue(data, "year")),
     style: choiceAnswer(fieldValue(data, "style"), STYLE_OPTIONS),
+    bodyKitType: choiceAnswer(fieldValue(data, "body-kit-type"), BODY_KIT_TYPE_OPTIONS),
     budget: choiceAnswer(fieldValue(data, "budget"), BUDGET_OPTIONS),
     serviceRequired: choiceAnswer(fieldValue(data, "service-required"), SERVICE_OPTIONS),
     kitSourced: kitSourcedAnswer(fieldValue(data, "kit-sourced")),

@@ -191,7 +191,7 @@ function field(preamble, label) {
   const match = source.match(new RegExp("(?:^|\\s)" + escaped + "\\s*:\\s*([^\\n]+)", "i"));
   if (!match) return "";
   return match[1]
-    .split(/\s+(?=(?:Name|Full name|Customer name|Customer|Email|E-mail|Phone|Telephone|Mobile|Contact number|Vehicle|Car|Vehicle details|Registration|Vehicle registration|Number plate|Reg|Year|Style|Budget|Service required|Page|Form|Message|You wrote|Your message|Enquiry|Notes|How they would like to be contacted|How you would like to be contacted|Contact method|Preferred contact|Contact preference|Kit already sourced|Monthly newsletter)\s*:)/i)[0]
+    .split(/\s+(?=(?:Name|Full name|Customer name|Customer|Email|E-mail|Phone|Telephone|Mobile|Contact number|Vehicle|Car|Vehicle details|Registration|Vehicle registration|Number plate|Reg|Year|Style|Body kit type|Budget|Service required|Page|Form|Message|You wrote|Your message|Enquiry|Notes|How they would like to be contacted|How you would like to be contacted|Contact method|Preferred contact|Contact preference|Kit already sourced|Monthly newsletter)\s*:)/i)[0]
     .trim();
 }
 
@@ -276,10 +276,12 @@ function stylingNotes(preamble) {
   const lines = [];
   const year = cleanLine(field(preamble, "Year"), 4);
   const style = cleanLine(field(preamble, "Style"), 80);
+  const bodyKitType = cleanLine(field(preamble, "Body kit type"), 80);
   const budget = cleanLine(field(preamble, "Budget"), 80);
   const serviceRequired = cleanLine(field(preamble, "Service required"), 80);
   if (/^(19|20)\d{2}$/.test(year)) lines.push("Year: " + year);
   if (style) lines.push("Style: " + style);
+  if (bodyKitType) lines.push("Body kit type: " + bodyKitType);
   if (budget) lines.push("Budget: " + budget);
   if (serviceRequired) lines.push("Service required: " + serviceRequired);
   return lines;
