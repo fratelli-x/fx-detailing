@@ -470,14 +470,18 @@
               <label><input type="radio" name="style" value="Not sure – looking for inspiration"> Not sure – looking for inspiration</label>
             </div>
           </details>
-          <label class="dx-span">Body Kit type
-            <select required name="body-kit-type">
-              <option value="" selected disabled hidden></option>
-              <option value="Gloss Black">Gloss Black</option>
-              <option value="Carbon Style">Carbon Style</option>
-              <option value="Real Carbon">Real Carbon</option>
-            </select>
-          </label>
+          <details class="kit-sourced dx-span" name="bodykit-choice">
+            <summary>
+              <span id="kit-type-label" class="kit-sourced-title">Body Kit type</span>
+              <span class="kit-sourced-choice" hidden></span>
+              <svg class="kit-sourced-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </summary>
+            <div class="kit-sourced-options" role="radiogroup" aria-labelledby="kit-type-label">
+              <label><input required type="radio" name="body-kit-type" value="Gloss Black"> Gloss Black</label>
+              <label><input type="radio" name="body-kit-type" value="Carbon Style"> Carbon Style</label>
+              <label><input type="radio" name="body-kit-type" value="Real Carbon"> Real Carbon</label>
+            </div>
+          </details>
           <details class="kit-sourced dx-span" name="bodykit-choice">
             <summary>
               <span id="budget-label" class="kit-sourced-title">Approximate budget</span>
