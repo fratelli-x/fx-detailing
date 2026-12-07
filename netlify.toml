@@ -8,16 +8,16 @@
 
 # Legacy Shopify paths. Both slash forms go to a different page, so these
 # are not trailing-slash rules on the same path. force is only on these
-# three legacy paths (and the catch-alls further down).
+# legacy paths (and the catch-alls further down).
 [[redirects]]
   from = "/pages/luxury-car-detailing-surrey"
-  to = "/locations/surrey/"
+  to = "/detailing/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/pages/luxury-car-detailing-surrey/"
-  to = "/locations/surrey/"
+  to = "/detailing/"
   status = 301
   force = true
 
@@ -37,11 +37,25 @@
   from = "/pages/gallery"
   to = "/gallery/"
   status = 301
+  force = true
+
+[[redirects]]
+  from = "/pages/gallery/"
+  to = "/gallery/"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/pages/about"
   to = "/about/"
   status = 301
+  force = true
+
+[[redirects]]
+  from = "/pages/about/"
+  to = "/about/"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/pages/reviews"
@@ -59,6 +73,25 @@
   from = "/pages/contact"
   to = "/contact/"
   status = 301
+  force = true
+
+[[redirects]]
+  from = "/pages/contact/"
+  to = "/contact/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/pages/ceramic-coating"
+  to = "/ceramic/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/pages/ceramic-coating/"
+  to = "/ceramic/"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/pages/booking-cancellation-refund-policy"
