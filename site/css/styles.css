@@ -2641,61 +2641,6 @@ body.lightbox-open { overflow: hidden; }
 }
 
 @media (max-width: 720px) {
-  .site-header {
-    height: 51px;
-    padding: 0 8px;
-    grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr);
-  }
-  .logo {
-    grid-column: 2;
-    justify-self: center;
-    width: auto;
-    max-width: calc(100vw - 120px);
-  }
-  .logo img { width: 168px; max-width: 100%; }
-  .dx-header-actions { grid-column: 3; justify-self: end; }
-  .nav {
-    position: absolute;
-    top: 51px;
-    right: 0;
-    left: 0;
-    grid-column: 1 / -1;
-    width: auto;
-    height: auto;
-    margin-left: 0;
-    justify-self: stretch;
-    background: #000;
-    display: none;
-    padding: 6px 17px 10px;
-  }
-  .nav.open { display: flex; }
-  .nav ul {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    width: 100%;
-    height: auto;
-  }
-  .nav li { display: block; }
-  .nav a {
-    padding: 11px 0;
-    height: auto;
-    border-bottom: 1px solid #333;
-    color: #ffffff;
-    opacity: 1;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-shadow: none;
-    -webkit-text-stroke: 0;
-  }
-  .nav a[aria-current="page"],
-  .nav a:hover {
-    border-bottom-color: #ec1e25;
-    color: #ffffff;
-  }
-  .dx-header-enquire { display: none; }
-  .menu-toggle { display: block; }
   .page-detailing .dx-hero {
     min-height: 326px;
     align-items: flex-start;
@@ -4419,7 +4364,6 @@ body.lightbox-open { overflow: hidden; }
 }
 
 @media (min-width: 721px) {
-  .site-header,
   .section,
   .page-hero,
   .page-title,
@@ -6519,11 +6463,6 @@ body.page-policy main > article.section {
     padding-left: 20px;
     padding-right: 20px;
   }
-
-  .site-header {
-    padding-left: 28px;
-    padding-right: 28px;
-  }
 }
 
 /* Homepage only: black strips down both sides so every block sits in from the window. */
@@ -6645,9 +6584,69 @@ body:has(.home-intro) .home-projects .project-grid {
   }
 }
 
-@media (min-width: 721px) {
+@media (min-width: 1120px) {
   .site-header {
     padding-left: max(48px, calc((100% - 1200px) / 2));
     padding-right: max(48px, calc((100% - 1200px) / 2));
   }
+}
+
+/* The nine-link row first fits beside the logo and Enquire button at 1120px.
+   iPad portrait and the tighter landscape widths use the menu button. */
+@media (max-width: 1119px) {
+  .site-header {
+    height: 51px;
+    padding: 0 8px;
+    grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr);
+  }
+  .logo {
+    grid-column: 2;
+    justify-self: center;
+    width: auto;
+    max-width: calc(100vw - 120px);
+  }
+  .logo img { width: 168px; max-width: 100%; }
+  .dx-header-actions { grid-column: 3; justify-self: end; }
+  .nav {
+    position: absolute;
+    top: 51px;
+    right: 0;
+    left: 0;
+    grid-column: 1 / -1;
+    width: auto;
+    height: auto;
+    margin-left: 0;
+    justify-self: stretch;
+    background: #000;
+    display: none;
+    padding: 6px 17px 10px;
+  }
+  .nav.open { display: flex; }
+  .nav ul {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    height: auto;
+  }
+  .nav li { display: block; }
+  .nav a {
+    padding: 11px 0;
+    height: auto;
+    border-bottom: 1px solid #333;
+    color: #ffffff;
+    opacity: 1;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-shadow: none;
+    -webkit-text-stroke: 0;
+  }
+  .nav a[aria-current="page"],
+  .nav a:hover {
+    border-bottom-color: #ec1e25;
+    color: #ffffff;
+  }
+  .dx-header-enquire { display: none; }
+  .menu-toggle { display: block; }
 }
