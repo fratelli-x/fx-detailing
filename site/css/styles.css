@@ -6595,7 +6595,9 @@ body:has(.home-intro) .home-projects .project-grid {
    iPad portrait and the tighter landscape widths use the menu button. */
 @media (max-width: 1119px) {
   .site-header {
-    height: 51px;
+    height: auto;
+    min-height: 51px;
+    overflow: visible;
     padding: 0 8px;
     grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr);
   }
@@ -6608,20 +6610,27 @@ body:has(.home-intro) .home-projects .project-grid {
   .logo img { width: 168px; max-width: 100%; }
   .dx-header-actions { grid-column: 3; justify-self: end; }
   .nav {
-    position: absolute;
-    top: 51px;
-    right: 0;
-    left: 0;
+    position: static;
+    top: auto;
+    right: auto;
+    left: auto;
     grid-column: 1 / -1;
-    width: auto;
+    grid-row: 2;
+    width: 100%;
     height: auto;
-    margin-left: 0;
+    margin: 0;
     justify-self: stretch;
     background: #000;
     display: none;
-    padding: 6px 17px 10px;
+    padding: 4px 20px 12px;
   }
   .nav.open { display: flex; }
+  body:has(.home-intro) main > .hero {
+    margin-bottom: 0;
+  }
+  body:has(.home-intro) .hero + .home-intro {
+    margin-top: -2px;
+  }
   .nav ul {
     flex-direction: column;
     align-items: stretch;
