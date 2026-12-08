@@ -3595,6 +3595,66 @@ body.lightbox-open { overflow: hidden; }
   .page-bodykits .bodykit-gallery .kicker { font-size: 12px; }
 }
 
+/* iPad and other tablets: same stacked page as a phone, at a size you can read. */
+@media (min-width: 721px) and (max-width: 1119px) {
+  .page-bodykits .bodykit-hero h1,
+  .page-bodykits .bodykit-section-label h2,
+  .page-bodykits .bodykit-pricing-heading h2,
+  .page-bodykits .bodykit-brands h2,
+  .page-bodykits .bodykit-gallery h2 {
+    font-size: 52px;
+  }
+  .page-bodykits .bodykit-page .kicker,
+  .page-bodykits .bodykit-hero-copy > p:not(.kicker):not(.bodykit-tagline),
+  .page-bodykits .bodykit-pricing-heading > p,
+  .page-bodykits .bodykit-note p:not(.kicker),
+  .page-bodykits .bodykit-brands > p:not(.kicker),
+  .page-bodykits .bodykit-trust div,
+  .page-bodykits .bodykit-features strong {
+    font-size: 16px;
+  }
+  .page-bodykits .bodykit-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .page-bodykits .bodykit-stats > div {
+    border-bottom: 0;
+    border-right: 1px solid #343638;
+    min-height: 72px;
+    padding: 16px 18px;
+  }
+  .page-bodykits .bodykit-stats > div:last-child { border-right: 0; border-bottom: 0; }
+  .page-bodykits .bodykit-stats strong { font-size: 20px; }
+  .page-bodykits .bodykit-stats span { font-size: 14px; }
+  .page-bodykits .bodykit-trust { margin: 0 28px; }
+  .page-bodykits .bodykit-trust div { min-height: 58px; }
+  .page-bodykits .bodykit-process { padding: 40px 28px 32px; }
+  .page-bodykits .bodykit-process-card { min-height: 190px; padding: 20px; }
+  .page-bodykits .bodykit-process-card h3 { font-size: 28px; }
+  .page-bodykits .bodykit-process-card p { font-size: 15px; line-height: 1.45; }
+  .page-bodykits .bodykit-pricing-section { padding: 0 28px; }
+  .page-bodykits .bodykit-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+  }
+  .page-bodykits .bodykit-row > .bk-ico { flex: 0 0 auto; width: 22px; height: 22px; }
+  .page-bodykits .bodykit-row > .bk-ico:last-child { width: 18px; height: 18px; }
+  .page-bodykits .bodykit-row strong { flex: 0 1 auto; font-size: 18px; }
+  .page-bodykits .bodykit-row > span { flex: 1 1 auto; min-width: 24px; height: 1px; }
+  .page-bodykits .bodykit-row small { font-size: 14px; }
+  .page-bodykits .bodykit-row b { font-size: 24px; }
+  .page-bodykits .bodykit-brands { padding: 40px 28px 0; }
+  .page-bodykits .bodykit-features { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .page-bodykits .bodykit-features > div,
+  .page-bodykits .bodykit-features > div:first-child {
+    min-height: 84px;
+    padding: 12px 16px;
+    border-right: 1px solid #343638;
+    border-bottom: 0;
+  }
+  .page-bodykits .bodykit-features > div:last-child { border-right: 0; }
+  .page-bodykits .bodykit-features small { font-size: 14px; }
+}
+
 @media (min-width: 1120px) {
   .page-bodykits .bodykit-page {
     background-color: transparent;
