@@ -3485,7 +3485,7 @@ body.lightbox-open { overflow: hidden; }
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1119px) {
   .page-bodykits .bodykit-page { padding-bottom: 0; }
   .page-bodykits .bodykit-hero {
     display: flex;
@@ -3558,7 +3558,7 @@ body.lightbox-open { overflow: hidden; }
   .page-bodykits .bodykit-stats span { font-size: 11px; letter-spacing: 0.4px; }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1119px) {
   .page-bodykits .bodykit-stats {
     grid-template-columns: 1fr;
   }
@@ -3595,7 +3595,7 @@ body.lightbox-open { overflow: hidden; }
   .page-bodykits .bodykit-gallery .kicker { font-size: 12px; }
 }
 
-@media (min-width: 721px) {
+@media (min-width: 1120px) {
   .page-bodykits .bodykit-page {
     background-color: transparent;
     background-image: linear-gradient(#090a0a, #090a0a);
@@ -6429,9 +6429,11 @@ body.page-policy main > article.section {
   .projects-page .projects-banner-image { margin-right: 24px; }
 }
 @media (min-width: 801px) {
-  .page-bodykits .bodykit-hero-image,
   .contact-page .contact-visual,
   .ceramic-page .ceramic-hero-media { margin-right: 24px; }
+}
+@media (min-width: 1120px) {
+  .page-bodykits .bodykit-hero-image { margin-right: 24px; }
 }
 
 /* Desktop detailing banner matches the width of The FX Standard below it. */
