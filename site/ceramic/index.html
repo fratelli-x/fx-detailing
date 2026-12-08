@@ -12,6 +12,20 @@
   </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var w = window.innerWidth, h = window.innerHeight;
+      if (navigator.maxTouchPoints < 1) return;
+      if (w < 744 || w > 1366 || h < 700) return;
+      if (screen.width > 1400) return;
+      var current = document.querySelector('meta[name="viewport"]');
+      if (!current) return;
+      var meta = document.createElement("meta");
+      meta.setAttribute("name", "viewport");
+      meta.setAttribute("content", "width=390");
+      current.parentNode.replaceChild(meta, current);
+    })();
+  </script>
   <title>Gtechniq Ceramic Coating Surrey &amp; London | New &amp; Prestige Cars | FX Detailing</title>
   <meta name="description" content="Accredited Gtechniq ceramic coating in Charlwood, Surrey (RH6 0ES). Multi-year protection, multi-stage machine polishing &amp; PPF. New &amp; prestige cars. Serving Surrey, London, Sussex, Kent &amp; Essex.">
   <link rel="canonical" href="https://www.fxdetailing.co.uk/ceramic/">
