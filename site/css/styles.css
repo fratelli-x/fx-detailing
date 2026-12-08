@@ -6648,5 +6648,47 @@ body:has(.home-intro) .home-projects .project-grid {
     color: #ffffff;
   }
   .dx-header-enquire { display: none; }
-  .menu-toggle { display: block; }
+  /* Draw the icon in CSS. Safari on iPad does not paint the SVG <use> icon,
+     so the button was present but invisible on a black header. */
+  .menu-toggle {
+    display: block;
+    position: absolute;
+    top: 3px;
+    right: 8px;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: #fff;
+  }
+  .menu-toggle .dx-ico,
+  .menu-toggle[aria-expanded="true"] .icon-menu,
+  .menu-toggle[aria-expanded="true"] .icon-close {
+    display: none;
+  }
+  .menu-toggle::before,
+  .menu-toggle::after {
+    content: "";
+    position: absolute;
+    left: 11px;
+    width: 22px;
+    height: 2px;
+    background: #fff;
+    border-radius: 1px;
+  }
+  .menu-toggle::before {
+    top: 15px;
+    box-shadow: 0 7px 0 #fff, 0 14px 0 #fff;
+  }
+  .menu-toggle::after { display: none; }
+  .menu-toggle[aria-expanded="true"]::before {
+    top: 21px;
+    box-shadow: none;
+    transform: rotate(45deg);
+  }
+  .menu-toggle[aria-expanded="true"]::after {
+    display: block;
+    top: 21px;
+    transform: rotate(-45deg);
+  }
 }
