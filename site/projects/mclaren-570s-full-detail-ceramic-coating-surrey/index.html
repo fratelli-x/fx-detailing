@@ -20,9 +20,12 @@
       if (screen.width > 1400) return;
       var current = document.querySelector('meta[name="viewport"]');
       if (!current) return;
+      var layout = Math.round(w / 1.15);
+      if (layout < 560) layout = 560;
+      if (layout > 700) layout = 700;
       var meta = document.createElement("meta");
       meta.setAttribute("name", "viewport");
-      meta.setAttribute("content", "width=390");
+      meta.setAttribute("content", "width=" + layout);
       current.parentNode.replaceChild(meta, current);
     })();
   </script>
