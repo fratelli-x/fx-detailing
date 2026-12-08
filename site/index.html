@@ -12,6 +12,20 @@
   </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var w = window.innerWidth, h = window.innerHeight;
+      if (navigator.maxTouchPoints < 1) return;
+      if (w < 744 || w > 1366 || h < 700) return;
+      if (screen.width > 1400) return;
+      var current = document.querySelector('meta[name="viewport"]');
+      if (!current) return;
+      var meta = document.createElement("meta");
+      meta.setAttribute("name", "viewport");
+      meta.setAttribute("content", "width=390");
+      current.parentNode.replaceChild(meta, current);
+    })();
+  </script>
   <meta name="google-site-verification" content="nSdWDjlk22GgKbSnsGFNPAE0MxQNx-iTzgC6_badDDE" />
   <title>FX Detailing | Luxury Car Detailing, Ceramic Coating &amp; Bodykits Surrey</title>
   <meta name="description" content="Specialist car detailing, machine polishing, Gtechniq ceramic coating, and bodykit installation in Charlwood, Surrey. Serving Surrey, West Sussex, London, Kent, Essex, East Sussex and UK nationwide.">
