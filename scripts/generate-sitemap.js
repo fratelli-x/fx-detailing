@@ -48,7 +48,7 @@ if (!fs.existsSync(SITE_DIR)) {
 
 const routes = getIndexFiles(SITE_DIR)
   .map(routeFor)
-  .filter((route) => route.endsWith('/') && !route.includes('/services/'))
+  .filter((route) => route.endsWith('/') && !route.includes('/services/') && route !== '/enquiries/' && route !== '/thanks/')
   .sort((a, b) => a.localeCompare(b));
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>

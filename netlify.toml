@@ -290,6 +290,12 @@
   to = "/ceramic/"
   status = 301
 
+# Short slug some crawlers request. The published page is /ceramic/.
+[[redirects]]
+  from = "/ceramic-coating"
+  to = "/ceramic/"
+  status = 301
+
 # Canonical host is set in the Netlify dashboard, not in the repo.
 # An apex-to-www rule here is rejected as an invalid proxy destination
 # and loops with that dashboard setting.
