@@ -543,6 +543,11 @@ button { font: inherit; cursor: pointer; }
 .home-visit { padding-top: 28px; padding-bottom: 28px; }
 .section.mist { background: var(--mist); }
 .section.dark { background: var(--black); color: var(--white); }
+.section.mist,
+.ceramic-faq { 
+  padding-left: 20px;
+  padding-right: 20px;
+}
 .wrap { max-width: min(var(--max), 100%); margin: 0 auto; }
 .center { text-align: center; }
 .section.mist .wrap:has(.products) .subheading {
