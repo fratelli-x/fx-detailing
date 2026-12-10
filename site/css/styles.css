@@ -4625,6 +4625,8 @@ body.lightbox-open { overflow: hidden; }
     background-repeat: no-repeat;
     background-position: center top;
     background-size: min(1200px, calc(100% - 48px)) 100%;
+    padding-left: calc(max(24px, (100% - 1200px) / 2) + 24px);
+    padding-right: calc(max(24px, (100% - 1200px) / 2) + 24px);
   }
 
   .ceramic-faq {
@@ -4633,6 +4635,8 @@ body.lightbox-open { overflow: hidden; }
     background-repeat: no-repeat;
     background-position: center top;
     background-size: min(1200px, calc(100% - 48px)) 100%;
+    padding-left: calc(max(24px, (100% - 1200px) / 2) + 24px);
+    padding-right: calc(max(24px, (100% - 1200px) / 2) + 24px);
   }
 
   .page-bodykits .ceramic-faq + .section {
