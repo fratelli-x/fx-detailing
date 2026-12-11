@@ -1,8 +1,11 @@
 import { GoogleGenAI } from "@google/genai";
 
-// gemini-2.5-flash shut down for new keys on 1 December 2026.
-// Google routes that id to gemini-3.5-flash-lite and asks callers to use it directly.
-const MODEL = "gemini-3.5-flash-lite";
+// gemini-2.5-flash shut down for new keys on 1 December 2026 and routes back
+// to gemini-3.5-flash-lite, so it cannot relieve a 503 on that model.
+// gemini-3-flash is served as gemini-3-flash-preview.
+const PRIMARY_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_MODEL = "gemini-3-flash-preview";
+const RETRY_DELAY_MS = 600;
 const MAX_TURNS = 12;
 const MAX_PARTS = 8;
 const MAX_TEXT = 1500;
@@ -122,6 +125,42 @@ function modelContent(response) {
   return { role: "model", parts };
 }
 
+export function isTemporaryCapacityError(error) {
+  const status = error && (error.status || error.statusCode || error.code);
+  if (status === 503 || status === 429 || status === "503" || status === "429") return true;
+  const message = error && error.message ? String(error.message) : "";
+  return /\b503\b|\b429\b|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand/i.test(message);
+}
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function generateWithFallback(ai, history, wait) {
+  const pause = wait || delay;
+  const attempts = [PRIMARY_MODEL, PRIMARY_MODEL, FALLBACK_MODEL];
+  let lastError;
+  for (let i = 0; i < attempts.length; i++) {
+    if (i === 1) await pause(RETRY_DELAY_MS);
+    try {
+      return await ai.models.generateContent({
+        model: attempts[i],
+        contents: history,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          thinkingConfig: { thinkingLevel: "LOW" }
+        }
+      });
+    } catch (error) {
+      lastError = error;
+      const message = error && error.message ? error.message : "unknown";
+      if (!isTemporaryCapacityError(error) || i === attempts.length - 1) throw error;
+      console.error("Gemini capacity error on " + attempts[i] + ", trying next:", message);
+    }
+  }
+  throw lastError;
+}
+
 export const handler = async (event) => {
   if (!event || event.httpMethod !== "POST") {
     return { statusCode: 405, body: "Method Not Allowed" };
@@ -151,14 +190,7 @@ export const handler = async (event) => {
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model: MODEL,
-      contents: history,
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        thinkingConfig: { thinkingLevel: "LOW" }
-      }
-    });
+    const response = await generateWithFallback(ai, history);
     const reply = typeof response.text === "string" ? response.text.trim() : "";
     if (!reply) {
       return respond(502, { error: "Unable to get a response right now." });
