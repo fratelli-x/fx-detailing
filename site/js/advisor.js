@@ -26,7 +26,14 @@
     "#fx-ai-input:focus { border-color: #e51c24; box-shadow: 0 0 0 2px rgba(229, 28, 36, 0.2); }",
     "#fx-ai-form button { background: #e51c24; color: #fff; border: 0; border-radius: 0; padding: 0 16px; font: 700 13px \"Barlow Condensed\", Oswald, \"Arial Narrow\", sans-serif; letter-spacing: 1px; line-height: 1; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }",
     "#fx-ai-form button:hover { background: #c70f16; }",
-    "#fx-ai-form button:disabled, #fx-ai-input:disabled { cursor: default; opacity: 0.7; }"
+    "#fx-ai-form button:disabled, #fx-ai-input:disabled { cursor: default; opacity: 0.7; }",
+    "@media (max-width: 480px) {",
+    "  #fx-ai-widget { bottom: 16px; left: 16px; }",
+    "  #fx-ai-toggle { max-width: calc(100vw - 104px); padding: 10px 14px; font-size: 13px; white-space: nowrap; }",
+    "  #fx-ai-box { width: calc(100vw - 32px); max-width: calc(100vw - 32px); }",
+    "  body:has(#fx-ai-box:not([hidden])) .crisp-client,",
+    "  body:has(#fx-ai-box:not([hidden])) #crisp-chatbox { display: none !important; }",
+    "}"
   ].join("\n");
   document.head.appendChild(style);
 
