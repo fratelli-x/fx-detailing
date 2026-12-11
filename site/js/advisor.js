@@ -3,7 +3,7 @@
 
   const style = document.createElement("style");
   style.textContent = [
-    "#fx-ai-widget { position: fixed; bottom: var(--fx-ai-bottom, 20px); left: 20px; z-index: 40; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 10px; font-family: Inter, \"Segoe UI\", Helvetica, Arial, sans-serif; }",
+    "#fx-ai-widget { --fx-border: rgba(229, 28, 36, 0.45); --fx-text-muted: #76797b; --fx-text-main: #f0f0f0; --fx-font-body: Inter, \"Segoe UI\", Helvetica, Arial, sans-serif; position: fixed; bottom: var(--fx-ai-bottom, 20px); left: 20px; z-index: 40; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 10px; font-family: var(--fx-font-body); }",
     "body.lightbox-open #fx-ai-widget { display: none; }",
     "#fx-ai-toggle { background: #e51c24; color: #fff; border: 0; padding: 13px 19px; border-radius: 0; cursor: pointer; font: 700 13px \"Barlow Condensed\", Oswald, \"Arial Narrow\", sans-serif; letter-spacing: 1px; line-height: 1; text-transform: uppercase; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); transition: background 0.2s, transform 0.2s; }",
     "#fx-ai-toggle:hover { background: #c70f16; transform: translateY(-2px); }",
@@ -18,7 +18,9 @@
     ".fx-msg { padding: 9px 12px; border-radius: 5px; max-width: 85%; white-space: pre-wrap; overflow-wrap: anywhere; }",
     ".fx-bot { background: rgba(255, 255, 255, 0.06); color: #f0f0f0; border-left: 3px solid #e51c24; align-self: flex-start; }",
     ".fx-user { background: #e51c24; color: #fff; align-self: flex-end; }",
-    "#fx-ai-form { display: flex; gap: 8px; margin: 0; padding: 12px; max-width: none; border-top: 1px solid rgba(229, 28, 36, 0.45); }",
+    "#fx-ai-live { display: block; width: 100%; margin: 0; padding: 10px 16px; border: 0; border-top: 1px solid var(--fx-border); background: transparent; color: var(--fx-text-muted); font-family: var(--fx-font-body); font-size: 13px; font-weight: 500; letter-spacing: 0.02em; line-height: 1.2; text-align: center; cursor: pointer; }",
+    "#fx-ai-live:hover { color: var(--fx-text-main); background: rgba(255, 255, 255, 0.04); }",
+    "#fx-ai-form { display: flex; gap: 8px; margin: 0; padding: 12px; max-width: none; border-top: 1px solid var(--fx-border); }",
     "#fx-ai-input { flex: 1; min-width: 0; width: auto; background: rgba(9, 10, 10, 0.85); color: #fff; border: 1px solid #606263; border-radius: 5px; padding: 10px 12px; outline: none; font: 400 13px Inter, \"Segoe UI\", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; }",
     "#fx-ai-input::placeholder { color: #76797b; }",
     "#fx-ai-input:focus { border-color: #e51c24; box-shadow: 0 0 0 2px rgba(229, 28, 36, 0.2); }",
@@ -79,7 +81,12 @@
   send.textContent = "Send";
   form.append(input, send);
 
-  box.append(header, messages, form);
+  const live = document.createElement("button");
+  live.type = "button";
+  live.id = "fx-ai-live";
+  live.textContent = "Chat Live with Us";
+
+  box.append(header, messages, live, form);
   widget.append(toggle, box);
   document.body.appendChild(widget);
 
@@ -104,9 +111,18 @@
 
   function setOpen(open) {
     box.hidden = !open;
+    box.style.display = open ? "" : "none";
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
     if (open) input.focus();
   }
+
+  live.addEventListener("click", function () {
+    setOpen(false);
+    if (window.$crisp) {
+      window.$crisp.push(["do", "chat:show"]);
+      window.$crisp.push(["do", "chat:open"]);
+    }
+  });
 
   toggle.addEventListener("click", function () {
     setOpen(box.hidden);
