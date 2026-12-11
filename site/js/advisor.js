@@ -27,12 +27,30 @@
     "#fx-ai-form button { background: #e51c24; color: #fff; border: 0; border-radius: 0; padding: 0 16px; font: 700 13px \"Barlow Condensed\", Oswald, \"Arial Narrow\", sans-serif; letter-spacing: 1px; line-height: 1; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }",
     "#fx-ai-form button:hover { background: #c70f16; }",
     "#fx-ai-form button:disabled, #fx-ai-input:disabled { cursor: default; opacity: 0.7; }",
+    "#fx-ai-toggle .fx-ai-mark, #fx-ai-toggle .fx-ai-more, #fx-ai-teaser { display: none; }",
+    "@keyframes fx-ai-nudge {",
+    "  0%, 100% { box-shadow: 0 8px 25px rgba(220, 38, 38, 0.45); }",
+    "  45% { box-shadow: 0 8px 25px rgba(220, 38, 38, 0.45), 0 0 0 7px rgba(255, 255, 255, 0.22); }",
+    "}",
     "@media (max-width: 480px) {",
     "  #fx-ai-widget { bottom: 16px; left: 16px; }",
     "  #fx-ai-toggle { max-width: calc(100vw - 104px); padding: 10px 14px; font-size: 13px; white-space: nowrap; }",
     "  #fx-ai-box { width: calc(100vw - 32px); max-width: calc(100vw - 32px); }",
     "  body:has(#fx-ai-box:not([hidden])) .crisp-client,",
     "  body:has(#fx-ai-box:not([hidden])) #crisp-chatbox { display: none !important; }",
+    "}",
+    "@media (min-width: 768px) {",
+    "  #fx-ai-widget { bottom: max(28px, var(--fx-ai-bottom, 28px)); left: 28px; }",
+    "  #fx-ai-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border: 1.5px solid rgba(255, 255, 255, 0.35); border-radius: 999px; font-size: 15px; white-space: nowrap; box-shadow: 0 8px 25px rgba(220, 38, 38, 0.45); animation: fx-ai-nudge 1.6s ease-out 1; }",
+    "  #fx-ai-toggle .fx-ai-mark { display: block; flex: 0 0 auto; }",
+    "  #fx-ai-toggle .fx-ai-more { display: inline; }",
+    "  #fx-ai-teaser { display: flex; align-items: center; gap: 8px; max-width: 340px; margin: 0; padding: 8px 8px 8px 14px; background: rgba(9, 10, 10, 0.94); color: #f0f0f0; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4); font: 500 13px Inter, \"Segoe UI\", Helvetica, Arial, sans-serif; letter-spacing: 0; line-height: 1.3; text-transform: none; }",
+    "  #fx-ai-teaser[hidden] { display: none; }",
+    "  #fx-ai-teaser button { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #f0f0f0; font: 400 16px/1 Inter, \"Segoe UI\", sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }",
+    "  #fx-ai-teaser button:hover { color: #e51c24; }",
+    "}",
+    "@media (min-width: 768px) and (prefers-reduced-motion: reduce) {",
+    "  #fx-ai-toggle { animation: none; }",
     "}"
   ].join("\n");
   document.head.appendChild(style);
@@ -43,10 +61,39 @@
   const toggle = document.createElement("button");
   toggle.id = "fx-ai-toggle";
   toggle.type = "button";
-  toggle.setAttribute("aria-label", "Ask FX Detailing AI");
+  toggle.setAttribute("aria-label", "Ask FX AI, instant advisor");
   toggle.setAttribute("aria-expanded", "false");
   toggle.setAttribute("aria-controls", "fx-ai-box");
-  toggle.textContent = "Ask FX AI";
+  const mark = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  mark.setAttribute("class", "fx-ai-mark");
+  mark.setAttribute("viewBox", "0 0 24 24");
+  mark.setAttribute("width", "18");
+  mark.setAttribute("height", "18");
+  mark.setAttribute("aria-hidden", "true");
+  mark.setAttribute("focusable", "false");
+  const markPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  markPath.setAttribute("fill", "currentColor");
+  markPath.setAttribute("d", "M12 1.6l1.45 6.35L19.8 9.4l-6.35 1.45L12 17.2l-1.45-6.35L4.2 9.4l6.35-1.45L12 1.6zM18.4 14.1l.75 2.55 2.55.75-2.55.75-.75 2.55-.75-2.55-2.55-.75 2.55-.75.75-2.55z");
+  mark.appendChild(markPath);
+  const label = document.createElement("span");
+  label.className = "fx-ai-label";
+  label.textContent = "Ask FX AI";
+  const more = document.createElement("span");
+  more.className = "fx-ai-more";
+  more.textContent = " \u00b7 Instant Advisor";
+  toggle.append(mark, label, more);
+
+  const teaser = document.createElement("div");
+  teaser.id = "fx-ai-teaser";
+  teaser.hidden = true;
+  teaser.setAttribute("role", "note");
+  const teaserText = document.createElement("span");
+  teaserText.textContent = "Need help choosing a coating or bodykit?";
+  const teaserClose = document.createElement("button");
+  teaserClose.type = "button";
+  teaserClose.setAttribute("aria-label", "Dismiss suggestion");
+  teaserClose.textContent = "\u00d7";
+  teaser.append(teaserText, teaserClose);
 
   const box = document.createElement("div");
   box.id = "fx-ai-box";
@@ -94,7 +141,7 @@
   live.textContent = "Chat Live with Us";
 
   box.append(header, messages, live, form);
-  widget.append(toggle, box);
+  widget.append(toggle, teaser, box);
   document.body.appendChild(widget);
 
   function placeWidget() {
@@ -116,12 +163,33 @@
   const chatHistory = [];
   let sending = false;
 
+  let teaserGone = false;
+
+  function dismissTeaser() {
+    teaserGone = true;
+    teaser.hidden = true;
+  }
+
   function setOpen(open) {
     box.hidden = !open;
     box.style.display = open ? "" : "none";
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) input.focus();
+    if (open) {
+      dismissTeaser();
+      input.focus();
+    }
   }
+
+  teaserClose.addEventListener("click", function (event) {
+    event.stopPropagation();
+    dismissTeaser();
+  });
+
+  window.setTimeout(function () {
+    if (teaserGone || !box.hidden) return;
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    teaser.hidden = false;
+  }, 3000);
 
   live.addEventListener("click", function () {
     setOpen(false);
