@@ -1,6 +1,10 @@
 [build]
   publish = "site"
 
+# @google/genai requires Node 22. Functions use the same version as the build.
+[build.environment]
+  NODE_VERSION = "22"
+
 # The Netlify UI can leave form scanning off. This overrides that so the next
 # deploy registers the static forms. Without it, Send returns a 404 page.
 [build.processing]

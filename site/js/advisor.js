@@ -1,0 +1,178 @@
+(function () {
+  if (document.getElementById("fx-ai-widget")) return;
+
+  const style = document.createElement("style");
+  style.textContent = [
+    "#fx-ai-widget { position: fixed; bottom: var(--fx-ai-bottom, 20px); left: 20px; z-index: 40; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 10px; font-family: Inter, \"Segoe UI\", Helvetica, Arial, sans-serif; }",
+    "body.lightbox-open #fx-ai-widget { display: none; }",
+    "#fx-ai-toggle { background: #e51c24; color: #fff; border: 0; padding: 13px 19px; border-radius: 0; cursor: pointer; font: 700 13px \"Barlow Condensed\", Oswald, \"Arial Narrow\", sans-serif; letter-spacing: 1px; line-height: 1; text-transform: uppercase; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); transition: background 0.2s, transform 0.2s; }",
+    "#fx-ai-toggle:hover { background: #c70f16; transform: translateY(-2px); }",
+    "#fx-ai-box { width: 330px; max-width: calc(100vw - 40px); max-height: min(440px, max(220px, calc(100dvh - var(--fx-ai-bottom, 20px) - 72px))); background: rgba(9, 10, 10, 0.96); color: #fff; border: 2px solid #e51c24; border-radius: 15px; overflow: hidden; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; }",
+    "#fx-ai-box[hidden] { display: none; }",
+    "#fx-ai-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px 12px; background: transparent; border-bottom: 1px solid rgba(229, 28, 36, 0.45); font: 700 16px \"Barlow Condensed\", Oswald, \"Arial Narrow\", sans-serif; letter-spacing: 1px; line-height: 1; text-transform: uppercase; }",
+    "#fx-ai-header span { position: relative; padding-bottom: 8px; }",
+    "#fx-ai-header span::after { content: \"\"; position: absolute; left: 0; bottom: 0; width: 36px; height: 3px; background: #e51c24; }",
+    "#fx-ai-close { background: none; border: none; color: #fff; font-size: 22px; line-height: 1; cursor: pointer; padding: 0 2px; }",
+    "#fx-ai-close:hover { color: #e51c24; }",
+    "#fx-ai-messages { flex: 1 1 auto; min-height: 0; max-height: 280px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45; color: #f0f0f0; }",
+    ".fx-msg { padding: 9px 12px; border-radius: 5px; max-width: 85%; white-space: pre-wrap; overflow-wrap: anywhere; }",
+    ".fx-bot { background: rgba(255, 255, 255, 0.06); color: #f0f0f0; border-left: 3px solid #e51c24; align-self: flex-start; }",
+    ".fx-user { background: #e51c24; color: #fff; align-self: flex-end; }",
+    "#fx-ai-form { display: flex; gap: 8px; margin: 0; padding: 12px; max-width: none; border-top: 1px solid rgba(229, 28, 36, 0.45); }",
+    "#fx-ai-input { flex: 1; min-width: 0; width: auto; background: rgba(9, 10, 10, 0.85); color: #fff; border: 1px solid #606263; border-radius: 5px; padding: 10px 12px; outline: none; font: 400 13px Inter, \"Segoe UI\", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; }",
+    "#fx-ai-input::placeholder { color: #76797b; }",
+    "#fx-ai-input:focus { border-color: #e51c24; box-shadow: 0 0 0 2px rgba(229, 28, 36, 0.2); }",
+    "#fx-ai-form button { background: #e51c24; color: #fff; border: 0; border-radius: 0; padding: 0 16px; font: 700 13px \"Barlow Condensed\", Oswald, \"Arial Narrow\", sans-serif; letter-spacing: 1px; line-height: 1; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }",
+    "#fx-ai-form button:hover { background: #c70f16; }",
+    "#fx-ai-form button:disabled, #fx-ai-input:disabled { cursor: default; opacity: 0.7; }"
+  ].join("\n");
+  document.head.appendChild(style);
+
+  const widget = document.createElement("div");
+  widget.id = "fx-ai-widget";
+
+  const toggle = document.createElement("button");
+  toggle.id = "fx-ai-toggle";
+  toggle.type = "button";
+  toggle.setAttribute("aria-label", "Ask FX Detailing AI");
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", "fx-ai-box");
+  toggle.textContent = "Ask FX AI";
+
+  const box = document.createElement("div");
+  box.id = "fx-ai-box";
+  box.hidden = true;
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", "FX Detailing Advisor");
+
+  const header = document.createElement("div");
+  header.id = "fx-ai-header";
+  const title = document.createElement("span");
+  title.textContent = "FX Detailing Advisor";
+  const closeBtn = document.createElement("button");
+  closeBtn.id = "fx-ai-close";
+  closeBtn.type = "button";
+  closeBtn.setAttribute("aria-label", "Close chat");
+  closeBtn.textContent = "\u00d7";
+  header.append(title, closeBtn);
+
+  const messages = document.createElement("div");
+  messages.id = "fx-ai-messages";
+  messages.setAttribute("aria-live", "polite");
+  const greeting = document.createElement("div");
+  greeting.className = "fx-msg fx-bot";
+  greeting.textContent = "Hi! Ask me anything about detailing, Gtechniq ceramic coatings, or non-invasive bodykit fitting.";
+  messages.appendChild(greeting);
+
+  const form = document.createElement("form");
+  form.id = "fx-ai-form";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.id = "fx-ai-input";
+  input.placeholder = "Ask a question...";
+  input.required = true;
+  input.maxLength = 1500;
+  input.setAttribute("autocomplete", "off");
+  input.setAttribute("aria-label", "Your question");
+  const send = document.createElement("button");
+  send.type = "submit";
+  send.textContent = "Send";
+  form.append(input, send);
+
+  box.append(header, messages, form);
+  widget.append(toggle, box);
+  document.body.appendChild(widget);
+
+  function placeWidget() {
+    const banner = document.querySelector(".fx-consent");
+    let lift = 20;
+    if (banner) {
+      const top = banner.getBoundingClientRect().top;
+      if (top > 0 && top < window.innerHeight) {
+        lift = Math.max(20, Math.round(window.innerHeight - top + 12));
+      }
+    }
+    widget.style.setProperty("--fx-ai-bottom", lift + "px");
+  }
+
+  placeWidget();
+  window.addEventListener("resize", placeWidget);
+  new MutationObserver(placeWidget).observe(document.body, { childList: true });
+
+  const chatHistory = [];
+  let sending = false;
+
+  function setOpen(open) {
+    box.hidden = !open;
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) input.focus();
+  }
+
+  toggle.addEventListener("click", function () {
+    setOpen(box.hidden);
+  });
+
+  closeBtn.addEventListener("click", function () {
+    setOpen(false);
+    toggle.focus();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !box.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  function appendMessage(text, sender) {
+    const div = document.createElement("div");
+    div.className = "fx-msg " + (sender === "user" ? "fx-user" : "fx-bot");
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    if (sending) return;
+    const userText = input.value.trim();
+    if (!userText) return;
+
+    input.value = "";
+    appendMessage(userText, "user");
+    const turn = { role: "user", parts: [{ text: userText }] };
+    chatHistory.push(turn);
+    sending = true;
+    input.disabled = true;
+    send.disabled = true;
+
+    const loadingDiv = appendMessage("Thinking...", "bot");
+
+    try {
+      const res = await fetch("/.netlify/functions/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ history: chatHistory.slice(-12) })
+      });
+      const data = await res.json();
+      const reply = data.reply || "Sorry, please use our quote form and we'll get right back to you.";
+      loadingDiv.textContent = reply;
+      if (res.ok && data.reply) {
+        chatHistory.push(data.modelContent && data.modelContent.role === "model"
+          ? data.modelContent
+          : { role: "model", parts: [{ text: reply }] });
+      } else {
+        chatHistory.pop();
+      }
+    } catch (error) {
+      loadingDiv.textContent = "Connection error. Please try again or use our quote form.";
+      chatHistory.pop();
+    } finally {
+      sending = false;
+      input.disabled = false;
+      send.disabled = false;
+      if (!box.hidden) input.focus();
+    }
+  });
+})();
