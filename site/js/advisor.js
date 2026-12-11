@@ -34,7 +34,7 @@
     "}",
     "@media (max-width: 480px) {",
     "  #fx-ai-widget { bottom: 16px; left: 16px; }",
-    "  #fx-ai-toggle { max-width: calc(100vw - 104px); padding: 10px 14px; font-size: 13px; white-space: nowrap; }",
+    "  #fx-ai-toggle { display: inline-flex; align-items: center; max-width: calc(100vw - 104px); padding: 10px 16px; border-radius: 999px; font-size: 13px; white-space: nowrap; }",
     "  #fx-ai-box { width: calc(100vw - 32px); max-width: calc(100vw - 32px); }",
     "  body:has(#fx-ai-box:not([hidden])) .crisp-client,",
     "  body:has(#fx-ai-box:not([hidden])) #crisp-chatbox { display: none !important; }",

@@ -6687,3 +6687,69 @@ body:has(.home-intro) .home-projects .project-grid {
     transform: rotate(-45deg);
   }
 }
+
+/* Mobile reading size. Headings keep their own sizes. */
+.hero-btn-short { display: none; }
+
+@media (max-width: 768px) {
+  p,
+  li {
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+  .home-intro,
+  .home-standard,
+  .home-visit {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+  .home-intro .home-split {
+    gap: 22px;
+  }
+  .home-intro .home-split > div > p:first-child {
+    margin-bottom: 1em;
+  }
+  .home-intro .punch,
+  .home-standard .punch {
+    margin-bottom: 0.9em;
+  }
+  .home-feature-copy {
+    padding-top: 40px;
+    padding-bottom: 44px;
+  }
+  /* Sticky header measures 51px and is in flow above the hero.
+     Padding keeps the headline and subheadline clear of that bar. */
+  .hero {
+    align-items: start;
+    justify-items: center;
+    padding: 36px 20px 40px;
+  }
+  .hero > div {
+    width: min(100%, 40rem);
+  }
+  .hero-copy { margin-bottom: 0.75rem; }
+  .hero > div > .btn {
+    top: 0;
+    padding: 12px 20px;
+    font-size: 15px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .hero > div > .btn .hero-btn-full { display: none; }
+  .hero > div > .btn .hero-btn-short { display: inline; }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding-top: 28px;
+    /* 250% matches the frame height, so the CTA lands on the bonnet.
+       A slightly taller crop keeps the button in the dark gap above the car. */
+    background-size: 300% auto;
+    background-position: center top;
+  }
+  .hero-copy {
+    padding: 0.55rem 0.9rem 0.6rem;
+    margin-bottom: 0.65rem;
+  }
+  .site-footer { padding-bottom: 84px; }
+}
