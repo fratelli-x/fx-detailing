@@ -6776,12 +6776,26 @@ body:has(.home-intro) .home-projects .project-grid {
 }
 .page-private .dx-hero-media img { object-position: 74% 42%; }
 .page-private .dx-hero-copy {
-  width: auto;
+  /* 8.12em of the hero title is just wider than "SIGNIFICANT VEHICLES",
+     so the panel hugs the wrapped headline instead of the old 680px cap. */
+  --pc-title: clamp(32px, 4.2vw, 58px);
+  width: fit-content;
   min-width: 0;
-  max-width: min(680px, calc(100% - 48px));
-  margin: 0 24px;
-  padding: 32px 0 16px;
+  max-width: min(calc(8.12 * var(--pc-title) + 36px), calc(100% - 48px));
+  margin: 16px 24px 28px;
+  padding: 18px;
   box-sizing: border-box;
+}
+.page-private .dx-hero h1 {
+  max-width: calc(8.12 * var(--pc-title));
+}
+/* The detailing shade is sized for a shorter headline. On this page the
+   panel is the copy's own padding box, so a longer line cannot leave it. */
+.page-private .dx-hero-copy::before {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
 }
 .page-private .dx-hero .dx-kicker {
   flex-wrap: wrap;
@@ -6789,7 +6803,7 @@ body:has(.home-intro) .home-projects .project-grid {
   min-width: 0;
   row-gap: 6px;
 }
-.page-private .dx-hero-copy .dx-lead { max-width: 560px; }
+.page-private .dx-hero-copy .dx-lead { max-width: calc(8.12 * var(--pc-title)); }
 .page-private .dx-highlights {
   position: relative;
   inset: auto;
@@ -6899,12 +6913,12 @@ body:has(.home-intro) .home-projects .project-grid {
 }
 @media (max-width: 1366px) {
   .page-private .dx-hero { min-height: 580px; }
-  .page-private .dx-hero-copy { padding-top: 24px; }
   .page-private .dx-highlights { gap: 12px 16px; margin-bottom: 20px; }
 }
 @media (max-width: 700px) {
   .page-private .dx-hero { min-height: 0; }
-  .page-private .dx-hero .dx-kicker { letter-spacing: 1.4px; }
+  .page-private .dx-hero .dx-kicker { letter-spacing: 1.4px; gap: 10px; }
+  .page-private .dx-hero .dx-kicker span { width: 28px; flex-basis: 28px; }
   .page-private .dx-highlights { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; }
   .page-private .pc-direct { font-size: 18px; }
 }
