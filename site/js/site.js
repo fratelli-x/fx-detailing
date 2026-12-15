@@ -308,7 +308,8 @@ if (reviewTexts.length) {
     "/reviews/": { label: "Reviews", event: "LeadReviews" },
     "/ceramic/": { label: "Ceramic", event: "LeadCeramic" },
     "/detailing/": { label: "Detailing", event: "LeadDetailing" },
-    "/bodykits/": { label: "Bodykits", event: "LeadBodykits" }
+    "/bodykits/": { label: "Bodykits", event: "LeadBodykits" },
+    "/private-client-concierge/": { label: "Private Client", event: "LeadPrivateClient" }
   };
   const FORM_NAMES = { enquiry: true, ceramic: true, "detailing-booking": true, bodykits: true };
 

@@ -48,7 +48,8 @@ const PAGE_EVENTS = {
   LeadReviews: { label: "Reviews", path: "/reviews/" },
   LeadCeramic: { label: "Ceramic", path: "/ceramic/" },
   LeadDetailing: { label: "Detailing", path: "/detailing/" },
-  LeadBodykits: { label: "Bodykits", path: "/bodykits/" }
+  LeadBodykits: { label: "Bodykits", path: "/bodykits/" },
+  LeadPrivateClient: { label: "Private Client", path: "/private-client-concierge/" }
 };
 
 const FORM_NAMES = { enquiry: true, ceramic: true, "detailing-booking": true, bodykits: true };

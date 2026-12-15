@@ -25,7 +25,7 @@ function routeFor(filePath) {
 
 function priorityFor(route) {
   if (route === '/') return { changefreq: 'weekly', priority: '1.0' };
-  if (['/detailing/', '/ceramic/', '/bodykits/', '/gallery/', '/contact/'].includes(route)) {
+  if (['/detailing/', '/ceramic/', '/bodykits/', '/private-client-concierge/', '/gallery/', '/contact/'].includes(route)) {
     return { changefreq: 'weekly', priority: '0.9' };
   }
   if (route.startsWith('/locations/')) return { changefreq: 'monthly', priority: '0.7' };

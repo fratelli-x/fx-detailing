@@ -14,6 +14,7 @@ const SUBJECT_SERVICE = {
   "Thanks for your ceramic enquiry": "ceramic",
   "Thanks for your detailing enquiry": "detailing",
   "Thanks for your bodykit enquiry": "bodykits",
+  "Thanks for your private client enquiry": "private-client",
   "Thanks for your contact enquiry": "contact",
   "Thanks for your reviews enquiry": "reviews",
   "Thanks for your enquiry": "enquiry"
@@ -49,6 +50,7 @@ const PAGE_SERVICE = {
   ceramic: true,
   detailing: true,
   bodykits: true,
+  "private-client": true,
   enquiry: true
 };
 
