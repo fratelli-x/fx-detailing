@@ -102,6 +102,28 @@
   to = "/booking-policy/"
   status = 301
 
+# Old privacy addresses, including the Shopify paths. These must stay above
+# the /pages/* catch-all, which otherwise sends them to the homepage.
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy-policy/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/privacy-policy"
+  to = "/privacy-policy/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/privacy"
+  to = "/privacy-policy/"
+  status = 301
+
+[[redirects]]
+  from = "/policies/privacy-policy"
+  to = "/privacy-policy/"
+  status = 301
+
 [[redirects]]
   from = "/blogs/luxury-car-detailing-projects"
   to = "/projects/"

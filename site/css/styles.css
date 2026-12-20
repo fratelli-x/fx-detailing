@@ -1053,6 +1053,9 @@ textarea { min-height: 140px; resize: vertical; }
 }
 .policy h2 { font-size: 1.65rem; font-weight: 700; text-transform: none; letter-spacing: 0.02em; margin: 1.15em 0 0.4em; }
 .policy p { font-size: 1.3rem; }
+.policy ul { padding-left: 1.2rem; margin: 0 0 0.8em; }
+.policy li { margin: 0 0 0.35em; font-size: 1.3rem; }
+.policy a { text-decoration: underline; }
 .prose h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); text-transform: none; margin: 1.5em 0 0.45em; }
 .prose h3 { font-size: 1.25rem; text-transform: none; margin: 1.3em 0 0.4em; }
 .prose hr { border: 0; border-top: 1px solid #ddd; margin: 1.6rem 0; }
@@ -2413,6 +2416,10 @@ body.lightbox-open { overflow: hidden; }
   color: #8b8d8e;
   font-size: 13px;
   line-height: 1.4;
+}
+.dx-form-note a {
+  color: inherit;
+  text-decoration: underline;
 }
 .page-bodykits .dx-enquire details.kit-sourced {
   margin: 0;
@@ -5940,6 +5947,10 @@ body.page-reviews { background: #0b0c0c; overflow-x: clip; }
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.4;
+}
+.fx-consent a {
+  color: #fff;
+  text-decoration: underline;
 }
 .fx-consent-actions {
   display: flex;
