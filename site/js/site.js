@@ -411,7 +411,11 @@ if (reviewTexts.length) {
   function showFormError(form) {
     const note = form.querySelector(".dx-form-note");
     if (!note) return;
-    note.textContent = "We couldn’t send that. Please try again, or call 07548 703902.";
+    note.textContent = "We couldn’t send that. Please try again, or call 07548 703902. ";
+    const policy = document.createElement("a");
+    policy.href = "/privacy-policy/";
+    policy.textContent = "Privacy policy";
+    note.appendChild(policy);
   }
 
   function cookieValue(name) {
@@ -552,7 +556,7 @@ if (reviewTexts.length) {
     banner.className = "fx-consent";
     banner.setAttribute("role", "dialog");
     banner.setAttribute("aria-label", "Cookie choices");
-    banner.innerHTML = "<p>We use a Meta cookie to measure which adverts lead to enquiries. The site works if you reject this.</p><div class=\"fx-consent-actions\"><button type=\"button\" class=\"fx-consent-reject\">Reject</button><button type=\"button\" class=\"fx-consent-accept\">Accept</button></div>";
+    banner.innerHTML = "<p>We use a Meta cookie to measure which adverts lead to enquiries. The site works if you reject this. <a href=\"/privacy-policy/\">Privacy policy</a></p><div class=\"fx-consent-actions\"><button type=\"button\" class=\"fx-consent-reject\">Reject</button><button type=\"button\" class=\"fx-consent-accept\">Accept</button></div>";
     banner.querySelector(".fx-consent-reject").addEventListener("click", () => {
       writeConsent("rejected");
       pendingLead = null;
