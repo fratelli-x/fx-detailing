@@ -164,10 +164,15 @@
   let sending = false;
 
   let teaserGone = false;
+  let teaserTimer = 0;
 
   function dismissTeaser() {
     teaserGone = true;
     teaser.hidden = true;
+    if (teaserTimer) {
+      window.clearTimeout(teaserTimer);
+      teaserTimer = 0;
+    }
   }
 
   function setOpen(open) {
@@ -189,7 +194,12 @@
     if (teaserGone || !box.hidden) return;
     if (!window.matchMedia("(min-width: 768px)").matches) return;
     teaser.hidden = false;
+    teaserTimer = window.setTimeout(dismissTeaser, 5000);
   }, 3000);
+
+  window.addEventListener("scroll", function () {
+    if (!teaser.hidden) dismissTeaser();
+  }, { passive: true });
 
   live.addEventListener("click", function () {
     setOpen(false);
