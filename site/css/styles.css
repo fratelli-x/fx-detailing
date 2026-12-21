@@ -3639,6 +3639,13 @@ body.lightbox-open { overflow: hidden; }
   .page-bodykits .bodykit-gallery-grid { grid-template-columns: 1fr; }
 }
 
+@media (max-width: 480px) {
+  .page-bodykits form[name="bodykits"] button.dx-btn[type="submit"] {
+    margin-bottom: 72px;
+    scroll-margin-bottom: 96px;
+  }
+}
+
 @media (min-width: 1367px) {
   .page-bodykits .bodykit-page {
     background-color: transparent;
