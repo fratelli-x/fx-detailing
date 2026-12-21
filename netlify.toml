@@ -125,6 +125,16 @@
   status = 301
 
 [[redirects]]
+  from = "/policies/refund-policy"
+  to = "/booking-policy/"
+  status = 301
+
+[[redirects]]
+  from = "/policies/terms-of-service"
+  to = "/booking-policy/"
+  status = 301
+
+[[redirects]]
   from = "/blogs/luxury-car-detailing-projects"
   to = "/projects/"
   status = 301
@@ -272,6 +282,18 @@
 [[redirects]]
   from = "/blogs/luxury-car-detailing-projects/fx-detailing-luxury-car-detailing-surrey-london"
   to = "/projects/fx-detailing-luxury-car-detailing-surrey-london/"
+  status = 301
+
+# Remaining old blog URLs. Keep these after every specific
+# /blogs/luxury-car-detailing-projects/<slug> rule above.
+[[redirects]]
+  from = "/blogs"
+  to = "/projects/"
+  status = 301
+
+[[redirects]]
+  from = "/blogs/*"
+  to = "/projects/"
   status = 301
 
 # Old ceramic offer landers. Send them to the current ceramic page.
