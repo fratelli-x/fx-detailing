@@ -5842,7 +5842,27 @@ body.page-reviews { background: #0b0c0c; overflow-x: clip; }
 }
 .page-reviews .google-score .stars { color: #f5b400; letter-spacing: 2px; font-size: 1.15rem; }
 .page-reviews .google-score small { display: block; color: #d8dada; font-size: 14px; }
-.page-reviews .reviews-write-row { margin: 14px 0 0; }
+.page-reviews .reviews-all-row { margin: -4px 0 16px; }
+.page-reviews .reviews-write-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.page-reviews .reviews-all {
+  display: inline-flex;
+  align-items: center;
+  color: #fff;
+  background: transparent;
+  border: 1px solid #ed1c25;
+  text-decoration: none;
+  padding: 13px 20px;
+  font: 700 13px "Barlow Condensed", Oswald, "Arial Narrow", sans-serif;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  transition: background 0.2s, color 0.2s;
+}
+.page-reviews .reviews-all:hover { background: #ed1c25; color: #fff; }
 .page-reviews .reviews-write {
   display: inline-flex;
   align-items: center;
