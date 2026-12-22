@@ -521,7 +521,7 @@
         };
         Object.keys(fields).forEach(function (key) { body[key] = fields[key].value; });
         saveSettings().then(function () {
-          return api("POST", { action: "save_settings", invoice_descriptions: rememberDescriptions() });
+          return api("POST", { action: "save_settings", invoice_descriptions: rememberDescriptions() }).catch(function () { return null; });
         }).then(function () { return api("POST", body); }).then(function () {
           return api("GET", invoice.enquiry_id);
         }).then(renderInvoice).catch(function (error) { showError(card, error.message); });
@@ -535,7 +535,7 @@
         };
         Object.keys(fields).forEach(function (key) { body[key] = fields[key].value; });
         saveSettings().then(function () {
-          return api("POST", { action: "save_settings", invoice_descriptions: rememberDescriptions() });
+          return api("POST", { action: "save_settings", invoice_descriptions: rememberDescriptions() }).catch(function () { return null; });
         }).then(function () { return api("POST", body); }).then(function () {
           return api("POST", { action: "issue_invoice", enquiry_id: invoice.enquiry_id });
         }).then(function () { return api("GET", invoice.enquiry_id); }).then(renderInvoice).catch(function (error) {
