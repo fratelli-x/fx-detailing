@@ -240,11 +240,18 @@
   padding-bottom: 10px;
   margin-bottom: 14px;
 }
-.doc-brand img {
-  width: 180px;
-  height: 25px;
+.doc-brand {
+  align-items: flex-start;
+}
+.doc-brand .invoice-logo-plate {
+  align-self: flex-start;
+  padding: 12px 14px;
+}
+.doc-brand .invoice-logo-plate img {
+  width: 220px;
+  height: 30px;
   object-fit: contain;
-  background: #111;
+  background: transparent;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -574,7 +581,9 @@
   .invoice-top { padding-bottom: 12px; }
   .invoice-title-row { margin: 14px 0 12px; align-items: flex-end; }
   .invoice-logo-plate,
-  .invoice-logo-plate img {
+  .invoice-logo-plate img,
+  .doc-brand .invoice-logo-plate,
+  .doc-brand .invoice-logo-plate img {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

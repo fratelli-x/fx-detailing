@@ -7,7 +7,7 @@
   <title>Workshop document | FX Detailing</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/styles.css?v=pc6">
-  <link rel="stylesheet" href="/css/workshop.css?v=14">
+  <link rel="stylesheet" href="/css/workshop.css?v=16">
 </head>
 <body class="doc-page">
   <section id="doc-gate" class="doc-gate">
@@ -119,10 +119,15 @@
         }
         var brand = document.createElement("div");
         brand.className = "doc-brand";
+        var plate = document.createElement("div");
+        plate.className = "invoice-logo-plate";
         var logo = document.createElement("img");
         logo.src = "/images/logo.png";
         logo.alt = "FX Detailing";
-        brand.appendChild(logo);
+        logo.width = 220;
+        logo.height = 30;
+        plate.appendChild(logo);
+        brand.appendChild(plate);
         var meta = document.createElement("div");
         add(meta, "h1", "Job sheet");
         add(meta, "p", job.reference);
