@@ -7,7 +7,7 @@
   <title>Workshop document | FX Detailing</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/styles.css?v=pc6">
-  <link rel="stylesheet" href="/css/workshop.css?v=10">
+  <link rel="stylesheet" href="/css/workshop.css?v=12">
 </head>
 <body class="doc-page">
   <section id="doc-gate" class="doc-gate">
@@ -74,6 +74,20 @@
         table.appendChild(tr);
       }
 
+      function sheetDate(value) {
+        var raw = text(value);
+        if (!raw) return "";
+        var match = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+        if (!match) return raw;
+        var date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+        var day = Number(match[3]);
+        var suffix = "th";
+        if (day % 10 === 1 && day !== 11) suffix = "st";
+        else if (day % 10 === 2 && day !== 12) suffix = "nd";
+        else if (day % 10 === 3 && day !== 13) suffix = "rd";
+        return date.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }) + " " + day + suffix + " " + date.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }) + " " + match[1];
+      }
+
       function invoiceDate(value) {
         var raw = text(value).slice(0, 10);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw || "—";
@@ -115,9 +129,10 @@
         add(meta, "p", "Status: " + text(job.status));
         brand.appendChild(meta);
         sheet.appendChild(brand);
+        sheet.className = "doc-sheet doc-job";
 
         var table = document.createElement("table");
-        row(table, "Enquiry date", job.enquiry_date);
+        row(table, "Enquiry date", sheetDate(job.enquiry_date));
         row(table, "Customer", job.customer_name);
         row(table, "Phone", job.customer_phone);
         row(table, "Email", job.customer_email);
@@ -125,32 +140,42 @@
         row(table, "Vehicle", job.vehicle);
         row(table, "Registration", job.registration);
         row(table, "Service", job.service);
-        row(table, "Booking", when(job.booking_at));
-        row(table, "Drop-off", when(job.drop_off_at));
-        row(table, "Collection", when(job.collection_at));
-        row(table, "Technician", job.technician);
-        row(table, "Mileage in", job.mileage_in == null ? "" : job.mileage_in);
-        row(table, "Mileage out", job.mileage_out == null ? "" : job.mileage_out);
+        row(table, "Booking", sheetDate(job.booking_at));
+        row(table, "Collection", sheetDate(job.collection_at));
         row(table, "Courtesy car", job.courtesy_car ? "Yes" : "No");
-        row(table, "Inspection notes", job.inspection_notes);
-        row(table, "Work notes", job.work_notes);
         sheet.appendChild(table);
 
-        add(sheet, "h2", "Checklist");
+        var lower = document.createElement("div");
+        lower.className = "job-lower";
+        var checklist = document.createElement("div");
+        add(checklist, "h2", "Checklist");
         var list = document.createElement("ul");
         (job.checklist || []).forEach(function (item) {
+          if (text(item && item.label) === "Courtesy car arranged") return;
           add(list, "li", (item && item.done ? "Done: " : "To do: ") + text(item && item.label));
         });
-        sheet.appendChild(list);
+        checklist.appendChild(list);
+        lower.appendChild(checklist);
 
-        if (job.extras && job.extras.length) {
-          add(sheet, "h2", "Extras");
-          var extras = document.createElement("table");
-          job.extras.forEach(function (item) {
-            row(extras, item.description, (item.qty || 1) + " × " + money(item.unit_price));
-          });
-          sheet.appendChild(extras);
+        var jobs = document.createElement("table");
+        jobs.className = "job-lines";
+        var jobHead = document.createElement("tr");
+        add(jobHead, "th", "Job description");
+        add(jobHead, "th", "Price");
+        jobs.appendChild(jobHead);
+        function jobRow(description, price) {
+          if (!text(description)) return;
+          var tr = document.createElement("tr");
+          add(tr, "td", description);
+          add(tr, "td", price);
+          jobs.appendChild(tr);
         }
+        jobRow(job.service, "");
+        (job.extras || []).forEach(function (item) {
+          jobRow(item.description, money(item.unit_price));
+        });
+        lower.appendChild(jobs);
+        sheet.appendChild(lower);
 
         var sign = document.createElement("div");
         sign.className = "doc-sign";
