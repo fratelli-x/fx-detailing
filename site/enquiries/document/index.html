@@ -7,7 +7,7 @@
   <title>Workshop document | FX Detailing</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/styles.css?v=pc6">
-  <link rel="stylesheet" href="/css/workshop.css?v=7">
+  <link rel="stylesheet" href="/css/workshop.css?v=8">
 </head>
 <body class="doc-page">
   <section id="doc-gate" class="doc-gate">
@@ -291,8 +291,6 @@
         detail(bank, "Account name", payment.bank_account_name);
         detail(bank, "Sort code", payment.bank_sort_code);
         detail(bank, "Account number", payment.bank_account_number);
-        detail(bank, "IBAN", payment.iban);
-        detail(bank, "BIC/SWIFT", payment.swift);
         if (invoice.payment_method || invoice.payment_reference) {
           detail(bank, "Payment", text(invoice.payment_method) + " " + text(invoice.payment_reference));
         }
