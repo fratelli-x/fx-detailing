@@ -7,7 +7,7 @@
   <title>Workshop document | FX Detailing</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/styles.css?v=pc6">
-  <link rel="stylesheet" href="/css/workshop.css?v=12">
+  <link rel="stylesheet" href="/css/workshop.css?v=13">
 </head>
 <body class="doc-page">
   <section id="doc-gate" class="doc-gate">
@@ -145,18 +145,6 @@
         row(table, "Courtesy car", job.courtesy_car ? "Yes" : "No");
         sheet.appendChild(table);
 
-        var lower = document.createElement("div");
-        lower.className = "job-lower";
-        var checklist = document.createElement("div");
-        add(checklist, "h2", "Checklist");
-        var list = document.createElement("ul");
-        (job.checklist || []).forEach(function (item) {
-          if (text(item && item.label) === "Courtesy car arranged") return;
-          add(list, "li", (item && item.done ? "Done: " : "To do: ") + text(item && item.label));
-        });
-        checklist.appendChild(list);
-        lower.appendChild(checklist);
-
         var jobs = document.createElement("table");
         jobs.className = "job-lines";
         var jobHead = document.createElement("tr");
@@ -174,8 +162,7 @@
         (job.extras || []).forEach(function (item) {
           jobRow(item.description, money(item.unit_price));
         });
-        lower.appendChild(jobs);
-        sheet.appendChild(lower);
+        sheet.appendChild(jobs);
 
         var sign = document.createElement("div");
         sign.className = "doc-sign";
