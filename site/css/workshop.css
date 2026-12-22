@@ -285,7 +285,7 @@
   font-size: 1.15rem;
   letter-spacing: 0.04em;
 }
-.invoice-from p { margin: 0; font-size: 0.82rem; }
+.invoice-from p { margin: 0; font-size: 0.92em; }
 .invoice-title-row {
   display: flex;
   justify-content: space-between;
@@ -337,10 +337,15 @@
 .invoice-parties h2,
 .invoice-pay h2 {
   margin: 0 0 6px;
-  font-size: 0.78rem;
+  font-size: 0.78em;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #666;
+}
+.invoice-parties strong,
+.invoice-parties p {
+  font-size: 1em;
+  line-height: 1.35;
 }
 .invoice-parties strong { display: block; margin-bottom: 2px; }
 .invoice-parties p { margin: 0; }
