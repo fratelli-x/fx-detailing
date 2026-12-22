@@ -222,6 +222,16 @@
 .doc-job h2 { font-size: 16px; }
 .doc-job .job-lines th:last-child,
 .doc-job .job-lines td:last-child { text-align: right; width: 22%; }
+.doc-job .job-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 14px;
+}
+.doc-job .job-lower h2 { margin-bottom: 6px; }
+.doc-job .job-lower ul { margin: 0; padding-left: 18px; }
+.doc-job .job-lower .job-lines { margin: 0; }
 .doc-brand {
   display: flex;
   justify-content: space-between;
@@ -506,6 +516,7 @@
   .doc-meta,
   .doc-grid,
   .doc-sign,
+  .doc-job .job-lower,
   .invoice-parties,
   .invoice-bank { grid-template-columns: 1fr; }
   .invoice-top,
@@ -565,4 +576,5 @@
   .doc-invoice .invoice-lines th,
   .doc-invoice .invoice-lines td { padding: 5px 4px; }
   .invoice-pay { padding-top: 8px; }
+  .doc-job .job-lower { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
 }

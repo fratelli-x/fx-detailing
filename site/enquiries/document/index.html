@@ -7,7 +7,7 @@
   <title>Workshop document | FX Detailing</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/styles.css?v=pc6">
-  <link rel="stylesheet" href="/css/workshop.css?v=11">
+  <link rel="stylesheet" href="/css/workshop.css?v=12">
 </head>
 <body class="doc-page">
   <section id="doc-gate" class="doc-gate">
@@ -145,12 +145,17 @@
         row(table, "Courtesy car", job.courtesy_car ? "Yes" : "No");
         sheet.appendChild(table);
 
-        add(sheet, "h2", "Checklist");
+        var lower = document.createElement("div");
+        lower.className = "job-lower";
+        var checklist = document.createElement("div");
+        add(checklist, "h2", "Checklist");
         var list = document.createElement("ul");
         (job.checklist || []).forEach(function (item) {
+          if (text(item && item.label) === "Courtesy car arranged") return;
           add(list, "li", (item && item.done ? "Done: " : "To do: ") + text(item && item.label));
         });
-        sheet.appendChild(list);
+        checklist.appendChild(list);
+        lower.appendChild(checklist);
 
         var jobs = document.createElement("table");
         jobs.className = "job-lines";
@@ -165,11 +170,12 @@
           add(tr, "td", price);
           jobs.appendChild(tr);
         }
-        jobRow(job.work_notes || job.service, "");
+        jobRow(job.service, "");
         (job.extras || []).forEach(function (item) {
           jobRow(item.description, money(item.unit_price));
         });
-        sheet.appendChild(jobs);
+        lower.appendChild(jobs);
+        sheet.appendChild(lower);
 
         var sign = document.createElement("div");
         sign.className = "doc-sign";

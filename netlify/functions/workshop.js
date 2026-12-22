@@ -45,8 +45,7 @@ const DEFAULT_CHECKLIST = [
   "Interior inspected",
   "Wheels and tyres checked",
   "Fuel or charge level recorded",
-  "Personal items checked",
-  "Courtesy car arranged"
+  "Personal items checked"
 ];
 
 function cleanText(value, max) {
