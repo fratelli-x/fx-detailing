@@ -151,15 +151,36 @@
 }
 .doc-page {
   margin: 0;
-  background: #ececec;
+  background: #e7e7e7;
   color: #141414;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.doc-page h1,
+.doc-page h2,
+.doc-toolbar button {
+  font-family: Oswald, "Arial Narrow", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 .doc-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
 }
+.doc-toolbar button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  background: #141414;
+  color: #fff;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.doc-toolbar a { color: #141414; }
 .doc-sheet {
   width: min(210mm, calc(100% - 24px));
   margin: 0 auto 24px;
@@ -185,32 +206,178 @@
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
+.invoice-logo-plate {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 14px;
+  background: #111;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.invoice-logo-plate img,
+.invoice-company img {
+  width: 220px;
+  height: 30px;
+  object-fit: contain;
+  background: transparent;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
 .invoice-company {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  align-items: flex-start;
-  margin: 0 0 12px;
-  padding: 10px;
-  background: #111;
-  color: #fff;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  align-items: center;
+  margin: 0 0 14px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #ddd;
+  background: transparent;
+  color: #141414;
 }
-.invoice-company img {
-  width: 180px;
-  height: 25px;
-  object-fit: contain;
-  background: #111;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-}
+.invoice-company .invoice-logo-plate { padding: 8px 10px; }
+.invoice-company img { width: 180px; height: 25px; }
+.invoice-company-copy { text-align: right; }
 .invoice-company-copy p,
-.invoice-company-copy strong,
-.invoice-company-copy h1 {
+.invoice-company-copy strong {
   display: block;
-  margin: 0 0 4px;
-  color: #fff;
+  margin: 0 0 3px;
+  color: #141414;
+}
+.invoice-company-copy strong {
+  font-family: Oswald, "Arial Narrow", sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+.invoice-company-copy p { font-size: 0.82rem; color: #444; }
+.doc-invoice {
+  color: #1a1a1a;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.invoice-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 28px;
+  align-items: flex-start;
+  padding-bottom: 18px;
+  border-bottom: 2px solid #141414;
+}
+.invoice-from {
+  text-align: right;
+  max-width: 280px;
+}
+.invoice-from strong {
+  display: block;
+  margin-bottom: 6px;
+  font-family: Oswald, "Arial Narrow", sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+}
+.invoice-from p { margin: 0; }
+.invoice-title-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-end;
+  margin: 22px 0 18px;
+}
+.invoice-kicker {
+  margin: 0 0 2px;
+  color: #ed1c25;
+  font-family: Oswald, "Arial Narrow", sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.doc-invoice h1 {
+  margin: 0;
+  font-size: 2.4rem;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.invoice-refs,
+.invoice-bank {
+  margin: 0;
+  display: grid;
+  gap: 4px 18px;
+}
+.invoice-refs { min-width: 240px; }
+.invoice-refs div,
+.invoice-bank div {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 8px;
+}
+.invoice-refs dt,
+.invoice-bank dt {
+  margin: 0;
+  color: #666;
+  font-weight: 600;
+}
+.invoice-refs dd,
+.invoice-bank dd { margin: 0; }
+.invoice-parties {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.invoice-parties h2,
+.invoice-pay h2 {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #666;
+}
+.invoice-parties strong { display: block; margin-bottom: 2px; }
+.invoice-parties p { margin: 0; }
+.doc-invoice .invoice-lines {
+  margin: 0;
+}
+.doc-invoice .invoice-lines th,
+.doc-invoice .invoice-lines td {
+  border: 0;
+  border-bottom: 1px solid #e2e2e2;
+  padding: 8px 6px;
+}
+.doc-invoice .invoice-lines th {
+  border-bottom: 1px solid #141414;
+  color: #555;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.doc-invoice .invoice-lines th:nth-child(n+2),
+.doc-invoice .invoice-lines td:nth-child(n+2) { text-align: right; width: 18%; }
+.invoice-total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 28px;
+  margin: 12px 0 6px;
+  padding-top: 8px;
+}
+.invoice-total span {
+  font-family: Oswald, "Arial Narrow", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.invoice-total strong { font-size: 1.35rem; }
+.invoice-vat {
+  margin: 0 0 18px;
+  color: #555;
+  font-size: 0.86rem;
+  text-align: right;
+}
+.invoice-pay {
+  padding-top: 14px;
+  border-top: 1px solid #ddd;
+}
+.invoice-pay p { margin: 0 0 6px; }
+.invoice-bank {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 10px;
 }
 .invoice-print-action {
   display: inline-flex;
@@ -271,7 +438,14 @@
   .workshop-grid,
   .doc-meta,
   .doc-grid,
-  .doc-sign { grid-template-columns: 1fr; }
+  .doc-sign,
+  .invoice-parties,
+  .invoice-bank { grid-template-columns: 1fr; }
+  .invoice-top,
+  .invoice-title-row,
+  .invoice-company { flex-direction: column; align-items: flex-start; }
+  .invoice-from,
+  .invoice-company-copy { text-align: left; max-width: none; }
 }
 @media print {
   @page { size: A4; margin: 10mm; }
@@ -286,18 +460,20 @@
     padding: 0;
   }
   .doc-invoice {
-    font-size: 11px;
-    line-height: 1.25;
+    font-size: 11.5px;
+    line-height: 1.35;
     page-break-inside: avoid;
     break-inside: avoid;
   }
-  .doc-invoice table { margin: 6px 0; }
-  .doc-invoice th,
-  .doc-invoice td { padding: 3px 5px; }
-  .doc-invoice .doc-footer { margin-top: 8px; font-size: 10px; }
-  .doc-invoice .invoice-company,
-  .doc-invoice .invoice-company img {
+  .doc-invoice h1 { font-size: 28px; }
+  .invoice-top { padding-bottom: 12px; }
+  .invoice-title-row { margin: 14px 0 12px; }
+  .invoice-logo-plate,
+  .invoice-logo-plate img {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+  .doc-invoice .invoice-lines th,
+  .doc-invoice .invoice-lines td { padding: 5px 4px; }
+  .invoice-pay { padding-top: 10px; }
 }
