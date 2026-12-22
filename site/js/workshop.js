@@ -332,17 +332,52 @@
     card.appendChild(grid);
 
     var lines = el("div", { id: "workshop-lines" });
+    var descriptions = ((data.settings && data.settings.invoice_descriptions) || []).slice();
+    function fillDescriptionSelect(select, selected) {
+      select.textContent = "";
+      select.appendChild(el("option", { value: "", text: "Choose a saved description" }));
+      descriptions.forEach(function (entry) {
+        var option = el("option", { value: entry, text: entry.split("\n")[0] });
+        if (entry === selected) option.selected = true;
+        select.appendChild(option);
+      });
+    }
+    function refreshDescriptionSelects() {
+      Array.prototype.forEach.call(lines.querySelectorAll("select[name=description_choice]"), function (select) {
+        fillDescriptionSelect(select, "");
+      });
+    }
     function addLine(item) {
-      var row = el("div", { className: "workshop-grid" });
-      var description = input("description", "text", item && item.description);
+      var row = el("div", { className: "workshop-line" });
+      var choice = el("select", { name: "description_choice" });
+      var description = input("description", "textarea", item && item.description);
       var qty = input("qty", "number", item && item.qty != null ? item.qty : 1);
       var price = input("unit_price", "number", item && item.unit_price != null ? item.unit_price : 0);
+      fillDescriptionSelect(choice, item && item.description);
+      choice.disabled = locked;
       description.disabled = locked;
       qty.disabled = locked;
       price.disabled = locked;
-      row.appendChild(field("Description", description));
+      choice.addEventListener("change", function () {
+        if (choice.value) description.value = choice.value;
+      });
+      row.appendChild(field("Saved description", choice));
+      var descriptionWrap = field("Description", description);
+      descriptionWrap.className = "is-wide";
+      row.appendChild(descriptionWrap);
       row.appendChild(field("Qty", qty));
       row.appendChild(field("Unit price", price));
+      if (!locked) {
+        row.appendChild(button("Save description", function () {
+          var value = description.value.trim();
+          if (!value) return;
+          if (descriptions.indexOf(value) === -1) descriptions.push(value);
+          api("POST", { action: "save_settings", invoice_descriptions: descriptions }).then(function () {
+            refreshDescriptionSelects();
+            choice.value = value;
+          }).catch(function (error) { showError(card, error.message); });
+        }));
+      }
       lines.appendChild(row);
     }
     (invoice.line_items || []).forEach(addLine);
@@ -381,9 +416,20 @@
 
     function linePayload() {
       return Array.prototype.map.call(lines.children, function (row) {
-        var inputs = row.querySelectorAll("input");
-        return { description: inputs[0].value, qty: inputs[1].value, unit_price: inputs[2].value };
+        return {
+          description: row.querySelector("textarea[name=description]").value,
+          qty: row.querySelector("input[name=qty]").value,
+          unit_price: row.querySelector("input[name=unit_price]").value
+        };
       });
+    }
+
+    function rememberDescriptions() {
+      linePayload().forEach(function (item) {
+        var value = String(item.description || "").trim();
+        if (value && descriptions.indexOf(value) === -1) descriptions.push(value);
+      });
+      return descriptions;
     }
 
     function saveSettings() {
@@ -411,7 +457,9 @@
           line_items: linePayload()
         };
         Object.keys(fields).forEach(function (key) { body[key] = fields[key].value; });
-        saveSettings().then(function () { return api("POST", body); }).then(function () {
+        saveSettings().then(function () {
+          return api("POST", { action: "save_settings", invoice_descriptions: rememberDescriptions() });
+        }).then(function () { return api("POST", body); }).then(function () {
           return api("GET", invoice.enquiry_id);
         }).then(renderInvoice).catch(function (error) { showError(card, error.message); });
       }));
@@ -423,7 +471,9 @@
           line_items: linePayload()
         };
         Object.keys(fields).forEach(function (key) { body[key] = fields[key].value; });
-        saveSettings().then(function () { return api("POST", body); }).then(function () {
+        saveSettings().then(function () {
+          return api("POST", { action: "save_settings", invoice_descriptions: rememberDescriptions() });
+        }).then(function () { return api("POST", body); }).then(function () {
           return api("POST", { action: "issue_invoice", enquiry_id: invoice.enquiry_id });
         }).then(function () { return api("GET", invoice.enquiry_id); }).then(renderInvoice).catch(function (error) {
           showError(card, error.message);

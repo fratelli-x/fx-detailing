@@ -7,7 +7,7 @@
   <title>Workshop document | FX Detailing</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/styles.css?v=pc6">
-  <link rel="stylesheet" href="/css/workshop.css?v=6">
+  <link rel="stylesheet" href="/css/workshop.css?v=7">
 </head>
 <body class="doc-page">
   <section id="doc-gate" class="doc-gate">
@@ -209,6 +209,9 @@
         from.className = "invoice-from";
         add(from, "strong", companyName);
         addressLines(from, tradingAddress);
+        if (companyNumber) add(from, "p", "Company number " + companyNumber);
+        add(from, "p", "07548 703902");
+        add(from, "p", "enquiries@fxdetailing.co.uk");
         top.appendChild(from);
         sheet.appendChild(top);
 
@@ -252,7 +255,8 @@
         lines.appendChild(head);
         (source.line_items || invoice.line_items || []).forEach(function (item) {
           var tr = document.createElement("tr");
-          add(tr, "td", item.description);
+          var descriptionCell = add(tr, "td", item.description);
+          descriptionCell.className = "invoice-line-description";
           add(tr, "td", item.qty);
           add(tr, "td", money(item.unit_price));
           add(tr, "td", money(item.line_total));
@@ -293,16 +297,8 @@
           detail(bank, "Payment", text(invoice.payment_method) + " " + text(invoice.payment_reference));
         }
         pay.appendChild(bank);
+        pay.className = "invoice-pay invoice-foot";
         sheet.appendChild(pay);
-
-        var foot = document.createElement("footer");
-        foot.className = "invoice-foot";
-        add(foot, "strong", companyName);
-        addressLines(foot, tradingAddress);
-        if (companyNumber) add(foot, "p", "Company number " + companyNumber);
-        add(foot, "p", "07548 703902");
-        add(foot, "p", "enquiries@fxdetailing.co.uk");
-        sheet.appendChild(foot);
         document.title = invoice.reference + " | FX Detailing";
       }
 
