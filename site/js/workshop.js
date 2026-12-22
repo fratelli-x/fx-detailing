@@ -86,6 +86,17 @@
       note = el("p", { className: "workshop-error" });
       card.appendChild(note);
     }
+    note.className = "workshop-error";
+    note.textContent = message;
+  }
+
+  function showNote(card, message) {
+    var note = card.querySelector(".workshop-error");
+    if (!note) {
+      note = el("p", { className: "workshop-note" });
+      card.appendChild(note);
+    }
+    note.className = "workshop-note workshop-sent";
     note.textContent = message;
   }
 
@@ -504,6 +515,33 @@
         api("POST", { action: "clone_invoice", enquiry_id: invoice.enquiry_id }).then(function () {
           return api("GET", invoice.enquiry_id);
         }).then(renderInvoice).catch(function (error) { showError(card, error.message); });
+      }));
+    }
+    if (invoice.status === "Issued" || invoice.status === "Paid") {
+      toolbar.appendChild(button("Email invoice", function (event) {
+        var sendButton = event.currentTarget;
+        var email = text(invoice.customer_email).trim();
+        if (!email) {
+          showError(card, "Add a customer email address before emailing this invoice.");
+          return;
+        }
+        var confirmed = window.confirm("Email invoice " + invoice.reference + " to " + text(invoice.customer_name) + " at " + email + "?");
+        if (!confirmed) return;
+        sendButton.disabled = true;
+        sendButton.textContent = "Sending…";
+        api("POST", {
+          action: "email_invoice",
+          enquiry_id: invoice.enquiry_id,
+          confirm_email: email
+        }).then(function (result) {
+          sendButton.disabled = false;
+          sendButton.textContent = "Email invoice";
+          showNote(card, "Invoice emailed to " + (result.emailed_to || email) + ".");
+        }).catch(function (error) {
+          sendButton.disabled = false;
+          sendButton.textContent = "Email invoice";
+          showError(card, error.message === "auth" ? "That password was not accepted." : error.message);
+        });
       }));
     }
     toolbar.appendChild(button("Print / Save PDF (A4)", function () {

@@ -1,5 +1,6 @@
 // Password-protected job sheets and invoices for the enquiries CRM.
-// Requires ADMIN_PASSWORD, SUPABASE_URL, and SUPABASE_SERVICE_KEY.
+// Requires ADMIN_PASSWORD, SUPABASE_URL, SUPABASE_SERVICE_KEY, and RESEND_API_KEY.
+// Invoices are emailed only when staff press Email invoice. Issuing an invoice does not send it.
 // Same-origin only: do not add Access-Control-Allow-Origin.
 // FX Detailing LTD is not VAT registered. Invoice totals never include VAT.
 
@@ -155,6 +156,204 @@ function money(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return 0;
   return Math.round(number * 100) / 100;
+}
+
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function cleanEmail(value) {
+  const email = cleanLine(value, 254).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "";
+  return email;
+}
+
+function invoiceEmailDate(value) {
+  const raw = cleanLine(value, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const parts = raw.split("-");
+  const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+function gbp(value) {
+  return "£" + money(value).toFixed(2);
+}
+
+function invoiceEmailSource(invoice) {
+  const snapshot = invoice && invoice.billing_snapshot && typeof invoice.billing_snapshot === "object" ? invoice.billing_snapshot : null;
+  if (snapshot && invoice.status !== "Draft") return snapshot;
+  return invoice || {};
+}
+
+function buildInvoiceEmail(invoice, settings) {
+  const payload = invoicePayload(invoice, settings);
+  const source = invoiceEmailSource(payload);
+  const payment = payload.payment || publicSettings(settings);
+  const companyName = payment.company_name || "FX Detailing Ltd";
+  const tradingAddress = payment.trading_address || "The Barn, Westcoats Farm, Stan Hill, Charlwood, Surrey, RH6 0ES";
+  const companyNumber = payment.company_number || "";
+  const issueDate = payload.issue_date || "";
+  const dueDate = payload.due_date || issueDate;
+  const totalAmount = money(source.total != null ? source.total : payload.total);
+  const depositPaid = money(source.deposit_paid != null ? source.deposit_paid : payload.deposit_paid);
+  const balanceDue = money(totalAmount - depositPaid);
+  const lines = Array.isArray(source.line_items) ? source.line_items : (payload.line_items || []);
+  const customerName = source.customer_name || payload.customer_name || "";
+  const customerAddress = source.customer_address || payload.customer_address || "";
+  const customerPhone = source.customer_phone || payload.customer_phone || "";
+  const customerEmail = source.customer_email || payload.customer_email || "";
+  const vehicle = source.vehicle || payload.vehicle || "";
+  const registration = source.registration || payload.registration || "";
+
+  const textLines = [
+    companyName,
+    tradingAddress,
+    companyNumber ? "Company number " + companyNumber : "",
+    "07548 703902",
+    "enquiries@fxdetailing.co.uk",
+    "",
+    "Invoice " + payload.reference,
+    "Issue date: " + invoiceEmailDate(issueDate),
+    "Due date: " + invoiceEmailDate(dueDate),
+    "",
+    "Bill to: " + customerName,
+    customerAddress,
+    customerPhone,
+    customerEmail,
+    vehicle ? "Vehicle: " + vehicle : "",
+    registration ? "Registration: " + registration : "",
+    ""
+  ];
+  lines.forEach(function (item) {
+    textLines.push((item.description || "") + " | Qty " + item.qty + " | " + gbp(item.unit_price) + " | " + gbp(item.line_total));
+  });
+  textLines.push(
+    "",
+    "Total: " + gbp(totalAmount),
+    "Deposit paid: " + gbp(depositPaid),
+    "Balance to pay: " + gbp(balanceDue),
+    "No VAT is charged on this invoice.",
+    "",
+    "Payment details",
+    "Please quote " + payload.reference + " when making payment.",
+    "Bank: " + (payment.bank_name || ""),
+    "Account name: " + (payment.bank_account_name || ""),
+    "Sort code: " + (payment.bank_sort_code || ""),
+    "Account number: " + (payment.bank_account_number || "")
+  );
+  if (payload.payment_method || payload.payment_reference) {
+    textLines.push("Payment: " + cleanLine(payload.payment_method, 80) + " " + cleanLine(payload.payment_reference, 80));
+  }
+
+  const addressHtml = String(customerAddress).split(",").map(function (part) {
+    return part.trim();
+  }).filter(Boolean).map(function (part) {
+    return escapeHtml(part) + "<br>";
+  }).join("");
+  const companyAddressHtml = String(tradingAddress).split(",").map(function (part) {
+    return part.trim();
+  }).filter(Boolean).map(function (part) {
+    return escapeHtml(part) + "<br>";
+  }).join("");
+  const lineRows = lines.map(function (item) {
+    const description = escapeHtml(item.description || "").replace(/\n/g, "<br>");
+    return "<tr>"
+      + "<td style=\"padding:8px 6px;border-bottom:1px solid #e2e2e2;vertical-align:top;\">" + description + "</td>"
+      + "<td style=\"padding:8px 6px;border-bottom:1px solid #e2e2e2;text-align:right;vertical-align:top;\">" + escapeHtml(item.qty) + "</td>"
+      + "<td style=\"padding:8px 6px;border-bottom:1px solid #e2e2e2;text-align:right;vertical-align:top;\">" + gbp(item.unit_price) + "</td>"
+      + "<td style=\"padding:8px 6px;border-bottom:1px solid #e2e2e2;text-align:right;vertical-align:top;\">" + gbp(item.line_total) + "</td>"
+      + "</tr>";
+  }).join("");
+  const paymentRow = (payload.payment_method || payload.payment_reference)
+    ? "<tr><td style=\"padding:2px 12px 2px 0;color:#666;\">Payment</td><td>" + escapeHtml(cleanLine(payload.payment_method, 80) + " " + cleanLine(payload.payment_reference, 80)) + "</td></tr>"
+    : "";
+
+  const html = [
+    "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.45;color:#1a1a1a;max-width:640px;\">",
+    "<p style=\"margin:0 0 16px;\">Please find invoice " + escapeHtml(payload.reference) + " from FX Detailing below.</p>",
+    "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-bottom:2px solid #141414;margin-bottom:16px;\"><tr>",
+    "<td style=\"vertical-align:top;\"><img src=\"https://www.fxdetailing.co.uk/images/logo-email.png\" alt=\"FX Detailing\" width=\"200\" style=\"display:block;width:200px;max-width:100%;height:auto;border:0;\"></td>",
+    "<td style=\"vertical-align:top;text-align:right;\">",
+    "<strong>" + escapeHtml(companyName) + "</strong><br>",
+    companyAddressHtml,
+    companyNumber ? "Company number " + escapeHtml(companyNumber) + "<br>" : "",
+    "07548 703902<br>enquiries@fxdetailing.co.uk",
+    "</td></tr></table>",
+    "<p style=\"margin:0;color:#ed1c25;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;\">Invoice</p>",
+    "<h1 style=\"margin:0 0 12px;font-size:28px;\">Invoice</h1>",
+    "<p style=\"margin:0 0 16px;\"><strong>Invoice number</strong> " + escapeHtml(payload.reference) + "<br>",
+    "<strong>Issue date</strong> " + escapeHtml(invoiceEmailDate(issueDate)) + "<br>",
+    "<strong>Due date</strong> " + escapeHtml(invoiceEmailDate(dueDate)) + "</p>",
+    "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin-bottom:16px;\"><tr>",
+    "<td style=\"vertical-align:top;width:60%;\"><strong>Bill to</strong><br><strong>" + escapeHtml(customerName) + "</strong><br>",
+    addressHtml,
+    customerPhone ? escapeHtml(customerPhone) + "<br>" : "",
+    customerEmail ? escapeHtml(customerEmail) : "",
+    "</td><td style=\"vertical-align:top;\"><strong>Vehicle</strong><br><strong>" + escapeHtml(vehicle || "—") + "</strong><br>",
+    registration ? escapeHtml(registration) : "",
+    "</td></tr></table>",
+    "<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse:collapse;margin-bottom:12px;\">",
+    "<tr><th align=\"left\" style=\"padding:8px 6px;border-bottom:1px solid #141414;\">Description</th>",
+    "<th align=\"right\" style=\"padding:8px 6px;border-bottom:1px solid #141414;\">Qty</th>",
+    "<th align=\"right\" style=\"padding:8px 6px;border-bottom:1px solid #141414;\">Unit price</th>",
+    "<th align=\"right\" style=\"padding:8px 6px;border-bottom:1px solid #141414;\">Amount</th></tr>",
+    lineRows,
+    "</table>",
+    "<p style=\"margin:4px 0;text-align:right;\"><strong>Total</strong> " + gbp(totalAmount) + "</p>",
+    "<p style=\"margin:4px 0;text-align:right;\"><strong>Deposit paid</strong> " + gbp(depositPaid) + "</p>",
+    "<p style=\"margin:4px 0 12px;text-align:right;border-top:1px solid #141414;padding-top:8px;\"><strong>Balance to pay</strong> " + gbp(balanceDue) + "</p>",
+    "<p style=\"margin:0 0 16px;text-align:right;color:#555;\">No VAT is charged on this invoice.</p>",
+    "<h2 style=\"margin:0 0 6px;font-size:16px;\">Payment details</h2>",
+    "<p style=\"margin:0 0 8px;\">Please quote " + escapeHtml(payload.reference) + " when making payment.</p>",
+    "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\">",
+    "<tr><td style=\"padding:2px 12px 2px 0;color:#666;\">Bank</td><td>" + escapeHtml(payment.bank_name || "") + "</td></tr>",
+    "<tr><td style=\"padding:2px 12px 2px 0;color:#666;\">Account name</td><td>" + escapeHtml(payment.bank_account_name || "") + "</td></tr>",
+    "<tr><td style=\"padding:2px 12px 2px 0;color:#666;\">Sort code</td><td>" + escapeHtml(payment.bank_sort_code || "") + "</td></tr>",
+    "<tr><td style=\"padding:2px 12px 2px 0;color:#666;\">Account number</td><td>" + escapeHtml(payment.bank_account_number || "") + "</td></tr>",
+    paymentRow,
+    "</table>",
+    "</div>"
+  ].join("");
+
+  return {
+    to: cleanEmail(customerEmail),
+    subject: "Invoice " + payload.reference + " from FX Detailing",
+    text: textLines.filter(function (line, index, all) {
+      return line !== "" || (index > 0 && all[index - 1] !== "");
+    }).join("\n"),
+    html: html
+  };
+}
+
+async function sendInvoiceEmail(message) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return { ok: false, error: "Invoice email is not configured" };
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + apiKey,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: "FX Detailing <enquiries@fxdetailing.co.uk>",
+      to: [message.to],
+      reply_to: "enquiries@fxdetailing.co.uk",
+      subject: message.subject,
+      text: message.text,
+      html: message.html
+    })
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    console.error("Resend rejected the invoice email", response.status, detail.slice(0, 300));
+    return { ok: false, error: "The invoice email could not be sent" };
+  }
+  return { ok: true };
 }
 
 function londonYear() {
@@ -701,6 +900,24 @@ exports.handler = async function (event) {
       return respond(200, invoicePayload(saved.data, settings));
     }
 
+    if (action === "email_invoice") {
+      const invoice = await latestInvoice(supabase, enquiryId);
+      if (!invoice) return respond(404, { error: "Invoice not found" });
+      if (invoice.status !== "Issued" && invoice.status !== "Paid") {
+        return respond(409, { error: "Issue the invoice before emailing it" });
+      }
+      const settings = await loadSettings(supabase);
+      const message = buildInvoiceEmail(invoice, settings);
+      if (!message.to) return respond(400, { error: "This invoice needs a customer email address" });
+      const confirmed = cleanEmail(body.confirm_email);
+      if (!confirmed || confirmed !== message.to) {
+        return respond(400, { error: "Confirm the customer email address before sending" });
+      }
+      const sent = await sendInvoiceEmail(message);
+      if (!sent.ok) return respond(502, { error: sent.error });
+      return respond(200, { ok: true, emailed_to: message.to, reference: invoice.reference });
+    }
+
     if (action === "pay_invoice") {
       const invoice = await latestInvoice(supabase, enquiryId);
       if (!invoice) return respond(404, { error: "Invoice not found" });
@@ -763,3 +980,6 @@ exports.handler = async function (event) {
     return workshopError(error);
   }
 };
+
+exports.buildInvoiceEmail = buildInvoiceEmail;
+exports.cleanEmail = cleanEmail;

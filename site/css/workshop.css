@@ -155,6 +155,7 @@
 .workshop-note,
 .workshop-error { margin: 8px 0; }
 .workshop-error { color: #8f1d1d; }
+.workshop-sent { color: #1d5c32; }
 .workshop-toolbar {
   display: flex;
   flex-wrap: wrap;
