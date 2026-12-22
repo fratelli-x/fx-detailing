@@ -308,12 +308,55 @@
     card.appendChild(companyHeader(invoiceHeaderSource(data, invoice)));
     card.appendChild(el("h2", { text: "Invoice " + invoice.reference }));
     card.appendChild(el("p", { className: "workshop-note", text: "Status: " + invoice.status + ". This invoice does not include VAT." }));
+    var topActions = el("div", { className: "invoice-top-actions" });
     var printButton = button("Print / Save PDF (A4)", function () {
       window.location.href = "/enquiries/" + encodeURIComponent(invoice.enquiry_id) + "/invoice";
     });
     printButton.className = "invoice-print-action";
-    card.appendChild(printButton);
+    topActions.appendChild(printButton);
     var locked = invoice.status !== "Draft";
+    function emailInvoice(event) {
+      var sendButton = event.currentTarget;
+      if (invoice.status === "Draft") {
+        showError(card, "Issue the invoice first. Then press Email invoice to send it to the customer.");
+        return;
+      }
+      if (invoice.status !== "Issued" && invoice.status !== "Paid") {
+        showError(card, "Only an issued or paid invoice can be emailed.");
+        return;
+      }
+      var email = text(invoice.customer_email).trim();
+      if (!email) {
+        showError(card, "Add a customer email address before emailing this invoice.");
+        return;
+      }
+      var confirmed = window.confirm("Email invoice " + invoice.reference + " to " + text(invoice.customer_name) + " at " + email + "?");
+      if (!confirmed) return;
+      sendButton.disabled = true;
+      sendButton.textContent = "Sending…";
+      api("POST", {
+        action: "email_invoice",
+        enquiry_id: invoice.enquiry_id,
+        confirm_email: email
+      }).then(function (result) {
+        sendButton.disabled = false;
+        sendButton.textContent = "Email invoice";
+        showNote(card, "Invoice emailed to " + (result.emailed_to || email) + ".");
+      }).catch(function (error) {
+        sendButton.disabled = false;
+        sendButton.textContent = "Email invoice";
+        showError(card, error.message === "auth" ? "That password was not accepted." : error.message);
+      });
+    }
+    var emailButton = button("Email invoice", emailInvoice);
+    emailButton.className = "invoice-print-action invoice-email-action";
+    topActions.appendChild(emailButton);
+    card.appendChild(topActions);
+    if (invoice.status === "Draft") {
+      card.appendChild(el("p", { className: "workshop-note", text: "Issue the invoice, then press Email invoice. Nothing is sent until you confirm." }));
+    } else if (invoice.customer_email) {
+      card.appendChild(el("p", { className: "workshop-note", text: "Email invoice sends this invoice to " + invoice.customer_email + " after you confirm." }));
+    }
     var grid = el("div", { className: "workshop-grid" });
     var fields = {
       customer_name: input("customer_name", "text", invoice.customer_name),
@@ -517,33 +560,7 @@
         }).then(renderInvoice).catch(function (error) { showError(card, error.message); });
       }));
     }
-    if (invoice.status === "Issued" || invoice.status === "Paid") {
-      toolbar.appendChild(button("Email invoice", function (event) {
-        var sendButton = event.currentTarget;
-        var email = text(invoice.customer_email).trim();
-        if (!email) {
-          showError(card, "Add a customer email address before emailing this invoice.");
-          return;
-        }
-        var confirmed = window.confirm("Email invoice " + invoice.reference + " to " + text(invoice.customer_name) + " at " + email + "?");
-        if (!confirmed) return;
-        sendButton.disabled = true;
-        sendButton.textContent = "Sending…";
-        api("POST", {
-          action: "email_invoice",
-          enquiry_id: invoice.enquiry_id,
-          confirm_email: email
-        }).then(function (result) {
-          sendButton.disabled = false;
-          sendButton.textContent = "Email invoice";
-          showNote(card, "Invoice emailed to " + (result.emailed_to || email) + ".");
-        }).catch(function (error) {
-          sendButton.disabled = false;
-          sendButton.textContent = "Email invoice";
-          showError(card, error.message === "auth" ? "That password was not accepted." : error.message);
-        });
-      }));
-    }
+    toolbar.appendChild(button("Email invoice", emailInvoice));
     toolbar.appendChild(button("Print / Save PDF (A4)", function () {
       window.location.href = "/enquiries/" + encodeURIComponent(invoice.enquiry_id) + "/invoice";
     }));
