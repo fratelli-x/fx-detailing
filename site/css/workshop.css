@@ -189,6 +189,10 @@
   border: 0;
   background: #141414;
   color: #fff;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;
 }
@@ -276,7 +280,7 @@
 }
 .doc-invoice {
   color: #1a1a1a;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 .invoice-top {
@@ -294,10 +298,10 @@
 .invoice-from strong {
   display: block;
   margin-bottom: 6px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
 }
-.invoice-from p { margin: 0; font-size: 14px; }
+.invoice-from p { margin: 0; font-size: 15px; }
 .invoice-title-row {
   display: flex;
   justify-content: space-between;
@@ -308,14 +312,14 @@
 .invoice-kicker {
   margin: 0 0 2px;
   color: #ed1c25;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .doc-invoice h1 {
   margin: 0;
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
@@ -350,7 +354,7 @@
 .invoice-parties h2,
 .invoice-pay h2 {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -375,7 +379,7 @@
 .doc-invoice .invoice-lines th {
   border-bottom: 1px solid #141414;
   color: #555;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -403,11 +407,11 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.invoice-total strong { font-size: 18px; }
+.invoice-total strong { font-size: 20px; }
 .invoice-vat {
   margin: 0 0 18px;
   color: #555;
-  font-size: 14px;
+  font-size: 15px;
   text-align: right;
 }
 .invoice-pay,
@@ -416,7 +420,7 @@
   padding-top: 12px;
   border-top: 1px solid #ddd;
   color: #1a1a1a;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 .invoice-pay p { margin: 0 0 6px; }
@@ -425,7 +429,7 @@
   margin-top: 8px;
 }
 .invoice-bank dt,
-.invoice-bank dd { font-size: 14px; }
+.invoice-bank dd { font-size: 15px; }
 .invoice-print-action {
   display: inline-flex;
   align-items: center;
@@ -507,22 +511,23 @@
     padding: 0;
   }
   .doc-invoice {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.4;
     page-break-inside: avoid;
     break-inside: avoid;
   }
-  .doc-invoice h1 { font-size: 28px; }
-  .invoice-from strong { font-size: 14px; }
+  .doc-invoice h1 { font-size: 30px; }
+  .invoice-from strong { font-size: 16px; }
+  .invoice-total strong { font-size: 16px; }
   .invoice-from p,
   .invoice-vat,
   .invoice-pay,
   .invoice-bank dt,
-  .invoice-bank dd { font-size: 12px; }
+  .invoice-bank dd { font-size: 13px; }
   .invoice-parties h2,
   .invoice-pay h2,
   .doc-invoice .invoice-lines th,
-  .invoice-kicker { font-size: 11px; }
+  .invoice-kicker { font-size: 14px; }
   .invoice-top,
   .invoice-title-row {
     display: flex;
