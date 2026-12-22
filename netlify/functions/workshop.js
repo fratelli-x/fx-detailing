@@ -245,8 +245,34 @@ function cleanExtras(value) {
 }
 
 function cleanLines(value) {
-  const items = cleanExtras(value);
-  if (!items || !items.length) return null;
+  if (value == null) return null;
+  if (!Array.isArray(value)) return null;
+  const items = [];
+  for (let i = 0; i < value.length && items.length < 40; i++) {
+    const item = value[i] || {};
+    const description = cleanText(item.description, 500);
+    if (!description) continue;
+    const qty = money(item.qty == null || item.qty === "" ? 1 : item.qty);
+    const unit = money(item.unit_price);
+    if (qty <= 0 || qty > 999 || unit < 0 || unit > 1000000) return null;
+    items.push({
+      description: description,
+      qty: qty,
+      unit_price: unit,
+      line_total: money(qty * unit)
+    });
+  }
+  return items.length ? items : null;
+}
+
+function cleanDescriptions(value) {
+  const source = Array.isArray(value) ? value : [];
+  const items = [];
+  source.forEach(function (entry) {
+    const description = cleanText(entry, 500);
+    if (!description || items.indexOf(description) !== -1 || items.length >= 80) return;
+    items.push(description);
+  });
   return items;
 }
 
@@ -321,6 +347,7 @@ function publicSettings(settings) {
     payment_terms: source.payment_terms || defaults.payment_terms,
     company_name: "FX Detailing Ltd",
     trading_address: source.trading_address || "The Barn, Westcoats Farm, Stan Hill, Charlwood, Surrey, RH6 0ES",
+    invoice_descriptions: cleanDescriptions(source.invoice_descriptions),
     vat_registered: false,
     vat_note: NO_VAT_NOTE
   };
@@ -517,18 +544,21 @@ exports.handler = async function (event) {
     if (!action) return respond(400, { error: "Missing action" });
 
     if (action === "save_settings") {
-      const patch = {
-        company_number: cleanLine(body.company_number, 40) || null,
-        bank_name: cleanLine(body.bank_name, 80) || null,
-        bank_account_name: cleanLine(body.bank_account_name, 80) || null,
-        bank_sort_code: cleanLine(body.bank_sort_code, 20) || null,
-        bank_account_number: cleanLine(body.bank_account_number, 20) || null,
-        bank_address: cleanText(body.bank_address, 300) || null,
-        iban: cleanLine(body.iban, 40) || null,
-        swift: cleanLine(body.swift, 20) || null,
-        payment_terms: cleanText(body.payment_terms, 500) || "Payment is due by the due date shown on this invoice.",
-        updated_at: new Date().toISOString()
-      };
+      const patch = { updated_at: new Date().toISOString() };
+      if (Object.prototype.hasOwnProperty.call(body, "company_number")) patch.company_number = cleanLine(body.company_number, 40) || null;
+      if (Object.prototype.hasOwnProperty.call(body, "bank_name")) patch.bank_name = cleanLine(body.bank_name, 80) || null;
+      if (Object.prototype.hasOwnProperty.call(body, "bank_account_name")) patch.bank_account_name = cleanLine(body.bank_account_name, 80) || null;
+      if (Object.prototype.hasOwnProperty.call(body, "bank_sort_code")) patch.bank_sort_code = cleanLine(body.bank_sort_code, 20) || null;
+      if (Object.prototype.hasOwnProperty.call(body, "bank_account_number")) patch.bank_account_number = cleanLine(body.bank_account_number, 20) || null;
+      if (Object.prototype.hasOwnProperty.call(body, "bank_address")) patch.bank_address = cleanText(body.bank_address, 300) || null;
+      if (Object.prototype.hasOwnProperty.call(body, "iban")) patch.iban = cleanLine(body.iban, 40) || null;
+      if (Object.prototype.hasOwnProperty.call(body, "swift")) patch.swift = cleanLine(body.swift, 20) || null;
+      if (Object.prototype.hasOwnProperty.call(body, "payment_terms")) {
+        patch.payment_terms = cleanText(body.payment_terms, 500) || "Payment is due by the due date shown on this invoice.";
+      }
+      if (Object.prototype.hasOwnProperty.call(body, "invoice_descriptions")) {
+        patch.invoice_descriptions = cleanDescriptions(body.invoice_descriptions);
+      }
       const saved = await supabase.from("workshop_settings").upsert(Object.assign({ id: 1 }, patch)).select().single();
       if (saved.error) return workshopError(saved.error);
       return respond(200, publicSettings(saved.data));
