@@ -80,24 +80,33 @@
     current = null;
   }
 
+  function placeNotice(card, note) {
+    var actions = card.querySelector(".invoice-top-actions");
+    if (actions && actions.parentNode === card) actions.insertAdjacentElement("afterend", note);
+    else card.appendChild(note);
+    if (note.scrollIntoView) note.scrollIntoView({ block: "nearest" });
+  }
+
   function showError(card, message) {
     var note = card.querySelector(".workshop-error");
     if (!note) {
       note = el("p", { className: "workshop-error" });
-      card.appendChild(note);
+      placeNotice(card, note);
     }
     note.className = "workshop-error";
     note.textContent = message;
+    placeNotice(card, note);
   }
 
   function showNote(card, message) {
     var note = card.querySelector(".workshop-error");
     if (!note) {
       note = el("p", { className: "workshop-note" });
-      card.appendChild(note);
+      placeNotice(card, note);
     }
     note.className = "workshop-note workshop-sent";
     note.textContent = message;
+    placeNotice(card, note);
   }
 
   function button(label, handler) {
@@ -517,7 +526,7 @@
           return api("GET", invoice.enquiry_id);
         }).then(renderInvoice).catch(function (error) { showError(card, error.message); });
       }));
-      toolbar.appendChild(button("Issue invoice", function () {
+      function issueInvoice() {
         var body = {
           action: "save_invoice",
           enquiry_id: invoice.enquiry_id,
@@ -532,7 +541,11 @@
         }).then(function () { return api("GET", invoice.enquiry_id); }).then(renderInvoice).catch(function (error) {
           showError(card, error.message);
         });
-      }));
+      }
+      var issueTop = button("Issue invoice", issueInvoice);
+      issueTop.className = "invoice-print-action";
+      topActions.appendChild(issueTop);
+      toolbar.appendChild(button("Issue invoice", issueInvoice));
     }
     if (invoice.status === "Issued") {
       toolbar.appendChild(button("Mark paid", function () {
