@@ -260,18 +260,19 @@
   function companyHeader(settings) {
     var source = settings || {};
     var header = el("div", { className: "invoice-company" });
+    var plate = el("div", { className: "invoice-logo-plate" });
     var logo = el("img", {
       src: "/images/logo.png",
       alt: "FX Detailing",
       width: "180",
       height: "25"
     });
+    plate.appendChild(logo);
     var copy = el("div", { className: "invoice-company-copy" });
     copy.appendChild(el("strong", { text: source.company_name || "FX Detailing Ltd" }));
-    copy.appendChild(el("p", { text: source.vat_note || "FX Detailing Ltd is not VAT registered. No VAT is charged on this invoice." }));
     if (source.company_number) copy.appendChild(el("p", { text: "Company number: " + source.company_number }));
     copy.appendChild(el("p", { text: source.trading_address || "The Barn, Westcoats Farm, Stan Hill, Charlwood, Surrey, RH6 0ES" }));
-    header.appendChild(logo);
+    header.appendChild(plate);
     header.appendChild(copy);
     return header;
   }
