@@ -360,13 +360,15 @@ function londonYear() {
 }
 
 function missingTable(error) {
-  const message = error && (error.message || error.code || "");
-  return /job_sheets|invoices|workshop_settings|document_counters|schema cache|does not exist|PGRST/i.test(String(message));
+  const message = String(error && (error.message || error.code || ""));
+  if (/column/i.test(message)) return false;
+  return /Could not find the table|relation ["']?(?:public\.)?(?:job_sheets|invoices|workshop_settings|document_counters)["']? does not exist/i.test(message);
 }
 
 function workshopError(error) {
   if (missingTable(error)) return respond(503, { error: "Workshop tables are not set up" });
-  return respond(500, { error: "Workshop unavailable" });
+  const message = cleanLine(error && error.message, 180);
+  return respond(500, { error: message || "Workshop unavailable" });
 }
 
 async function loadEnquiry(supabase, id) {
@@ -757,7 +759,11 @@ exports.handler = async function (event) {
       if (Object.prototype.hasOwnProperty.call(body, "invoice_descriptions")) {
         patch.invoice_descriptions = cleanDescriptions(body.invoice_descriptions);
       }
-      const saved = await supabase.from("workshop_settings").upsert(Object.assign({ id: 1 }, patch)).select().single();
+      let saved = await supabase.from("workshop_settings").upsert(Object.assign({ id: 1 }, patch)).select().single();
+      if (saved.error && patch.invoice_descriptions && /invoice_descriptions/i.test(String(saved.error.message || ""))) {
+        delete patch.invoice_descriptions;
+        saved = await supabase.from("workshop_settings").upsert(Object.assign({ id: 1 }, patch)).select().single();
+      }
       if (saved.error) return workshopError(saved.error);
       return respond(200, publicSettings(saved.data));
     }
@@ -982,3 +988,4 @@ exports.handler = async function (event) {
 
 exports.buildInvoiceEmail = buildInvoiceEmail;
 exports.cleanEmail = cleanEmail;
+exports.missingTable = missingTable;
