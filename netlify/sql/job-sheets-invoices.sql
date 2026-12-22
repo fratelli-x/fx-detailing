@@ -69,6 +69,7 @@ create table if not exists public.invoices (
   status text not null default 'Draft' check (status in ('Draft', 'Issued', 'Paid', 'Void')),
   issue_date date,
   due_date date,
+  deposit_paid numeric(12, 2) not null default 0,
   line_items jsonb not null default '[]'::jsonb,
   subtotal numeric(12, 2) not null default 0,
   total numeric(12, 2) not null default 0,
@@ -88,6 +89,8 @@ create table if not exists public.invoices (
 );
 
 create index if not exists invoices_enquiry_id_idx on public.invoices (enquiry_id);
+
+alter table public.invoices add column if not exists deposit_paid numeric(12, 2) not null default 0;
 
 alter table public.workshop_settings enable row level security;
 alter table public.document_counters enable row level security;

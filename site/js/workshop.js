@@ -312,10 +312,13 @@
       registration: input("registration", "text", invoice.registration),
       service: input("service", "text", invoice.service),
       issue_date: input("issue_date", "date", invoice.issue_date),
-      due_date: input("due_date", "date", invoice.due_date),
+      due_date: input("due_date", "date", invoice.due_date || invoice.issue_date),
+      deposit_paid: input("deposit_paid", "number", invoice.deposit_paid != null ? invoice.deposit_paid : 0),
       payment_method: input("payment_method", "text", invoice.payment_method),
       payment_reference: input("payment_reference", "text", invoice.payment_reference)
     };
+    fields.deposit_paid.step = "0.01";
+    fields.deposit_paid.min = "0";
     var address = input("customer_address", "textarea", invoice.customer_address);
     Object.keys(fields).forEach(function (key) {
       fields[key].disabled = locked && key !== "payment_method" && key !== "payment_reference";
