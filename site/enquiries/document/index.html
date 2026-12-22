@@ -7,7 +7,7 @@
   <title>Workshop document | FX Detailing</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/styles.css?v=pc6">
-  <link rel="stylesheet" href="/css/workshop.css?v=5">
+  <link rel="stylesheet" href="/css/workshop.css?v=6">
 </head>
 <body class="doc-page">
   <section id="doc-gate" class="doc-gate">
@@ -178,11 +178,20 @@
           return;
         }
         var source = invoice.billing_snapshot && invoice.status !== "Draft" ? invoice.billing_snapshot : invoice;
+        var enquiry = data.enquiry || {};
         var payment = (invoice.payment || (source && source.payment) || data.settings || {});
         var settings = data.settings || {};
         var companyName = settings.company_name || payment.company_name || "FX Detailing Ltd";
         var companyNumber = settings.company_number || payment.company_number || "";
         var tradingAddress = settings.trading_address || payment.trading_address || "The Barn, Westcoats Farm, Stan Hill, Charlwood, Surrey, RH6 0ES";
+        var customerAddress = source.customer_address || invoice.customer_address || enquiry.address || "";
+        var customerEmail = source.customer_email || invoice.customer_email || enquiry.email || "";
+        var customerPhone = source.customer_phone || invoice.customer_phone || enquiry.phone || "";
+        var issueDate = invoice.issue_date || "";
+        var dueDate = invoice.due_date || issueDate;
+        var totalAmount = Number(source.total != null ? source.total : invoice.total) || 0;
+        var depositPaid = Number(source.deposit_paid != null ? source.deposit_paid : invoice.deposit_paid) || 0;
+        var balanceDue = Math.round((totalAmount - depositPaid) * 100) / 100;
         sheet.className = "doc-sheet doc-invoice";
 
         var top = document.createElement("header");
@@ -200,9 +209,6 @@
         from.className = "invoice-from";
         add(from, "strong", companyName);
         addressLines(from, tradingAddress);
-        if (companyNumber) add(from, "p", "Company number " + companyNumber);
-        add(from, "p", "07548 703902");
-        add(from, "p", "enquiries@fxdetailing.co.uk");
         top.appendChild(from);
         sheet.appendChild(top);
 
@@ -216,8 +222,8 @@
         var refs = document.createElement("dl");
         refs.className = "invoice-refs";
         detail(refs, "Invoice number", invoice.reference);
-        detail(refs, "Issue date", invoiceDate(invoice.issue_date));
-        detail(refs, "Due date", invoiceDate(invoice.due_date));
+        detail(refs, "Issue date", invoiceDate(issueDate));
+        detail(refs, "Due date", invoiceDate(dueDate));
         titleRow.appendChild(refs);
         sheet.appendChild(titleRow);
 
@@ -225,16 +231,15 @@
         parties.className = "invoice-parties";
         var bill = document.createElement("section");
         add(bill, "h2", "Bill to");
-        add(bill, "strong", source.customer_name);
-        if (source.customer_address) addressLines(bill, source.customer_address);
-        if (source.customer_phone) add(bill, "p", source.customer_phone);
-        if (source.customer_email) add(bill, "p", source.customer_email);
+        add(bill, "strong", source.customer_name || enquiry.name);
+        if (customerAddress) addressLines(bill, customerAddress);
+        if (customerPhone) add(bill, "p", customerPhone);
+        if (customerEmail) add(bill, "p", customerEmail);
         parties.appendChild(bill);
         var vehicle = document.createElement("section");
         add(vehicle, "h2", "Vehicle");
-        add(vehicle, "strong", source.vehicle || "—");
-        if (source.registration) add(vehicle, "p", source.registration);
-        if (source.service) add(vehicle, "p", source.service);
+        add(vehicle, "strong", source.vehicle || enquiry.vehicle || "—");
+        if (source.registration || enquiry.registration) add(vehicle, "p", source.registration || enquiry.registration);
         parties.appendChild(vehicle);
         sheet.appendChild(parties);
 
@@ -258,14 +263,23 @@
         var total = document.createElement("div");
         total.className = "invoice-total";
         add(total, "span", "Total");
-        add(total, "strong", money(source.total != null ? source.total : invoice.total));
+        add(total, "strong", money(totalAmount));
         sheet.appendChild(total);
+        var deposit = document.createElement("div");
+        deposit.className = "invoice-deposit";
+        add(deposit, "span", "Deposit paid");
+        add(deposit, "strong", money(depositPaid));
+        sheet.appendChild(deposit);
+        var balance = document.createElement("div");
+        balance.className = "invoice-balance";
+        add(balance, "span", "Balance to pay");
+        add(balance, "strong", money(balanceDue));
+        sheet.appendChild(balance);
         add(sheet, "p", "No VAT is charged on this invoice.").className = "invoice-vat";
 
         var pay = document.createElement("section");
         pay.className = "invoice-pay";
         add(pay, "h2", "Payment details");
-        add(pay, "p", payment.payment_terms || "Payment is due by the due date shown on this invoice.");
         add(pay, "p", "Please quote " + text(invoice.reference) + " when making payment.");
         var bank = document.createElement("dl");
         bank.className = "invoice-bank";
@@ -273,7 +287,6 @@
         detail(bank, "Account name", payment.bank_account_name);
         detail(bank, "Sort code", payment.bank_sort_code);
         detail(bank, "Account number", payment.bank_account_number);
-        detail(bank, "Bank address", payment.bank_address);
         detail(bank, "IBAN", payment.iban);
         detail(bank, "BIC/SWIFT", payment.swift);
         if (invoice.payment_method || invoice.payment_reference) {
@@ -281,6 +294,15 @@
         }
         pay.appendChild(bank);
         sheet.appendChild(pay);
+
+        var foot = document.createElement("footer");
+        foot.className = "invoice-foot";
+        add(foot, "strong", companyName);
+        addressLines(foot, tradingAddress);
+        if (companyNumber) add(foot, "p", "Company number " + companyNumber);
+        add(foot, "p", "07548 703902");
+        add(foot, "p", "enquiries@fxdetailing.co.uk");
+        sheet.appendChild(foot);
         document.title = invoice.reference + " | FX Detailing";
       }
 

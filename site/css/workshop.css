@@ -273,7 +273,7 @@
   font-size: 1.15rem;
   letter-spacing: 0.04em;
 }
-.invoice-from p { margin: 0; }
+.invoice-from p { margin: 0; font-size: 0.82rem; }
 .invoice-title-row {
   display: flex;
   justify-content: space-between;
@@ -350,13 +350,20 @@
 }
 .doc-invoice .invoice-lines th:nth-child(n+2),
 .doc-invoice .invoice-lines td:nth-child(n+2) { text-align: right; width: 18%; }
-.invoice-total {
+.invoice-total,
+.invoice-deposit,
+.invoice-balance {
   display: flex;
   justify-content: flex-end;
   align-items: baseline;
   gap: 28px;
-  margin: 12px 0 6px;
+  margin: 8px 0 0;
+  padding-top: 4px;
+}
+.invoice-balance {
+  margin-top: 6px;
   padding-top: 8px;
+  border-top: 1px solid #141414;
 }
 .invoice-total span {
   font-family: Oswald, "Arial Narrow", sans-serif;
@@ -379,6 +386,21 @@
   grid-template-columns: 1fr 1fr;
   margin-top: 10px;
 }
+.invoice-foot {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid #ddd;
+  color: #444;
+  font-size: 0.86rem;
+}
+.invoice-foot strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #141414;
+  font-family: Oswald, "Arial Narrow", sans-serif;
+  letter-spacing: 0.04em;
+}
+.invoice-foot p { margin: 0; }
 .invoice-print-action {
   display: inline-flex;
   align-items: center;
@@ -434,7 +456,7 @@
   background: #fff;
   padding: 18px;
 }
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   .workshop-grid,
   .doc-meta,
   .doc-grid,
@@ -466,8 +488,19 @@
     break-inside: avoid;
   }
   .doc-invoice h1 { font-size: 28px; }
+  .invoice-top,
+  .invoice-title-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .invoice-from { text-align: right; max-width: 280px; }
+  .invoice-parties,
+  .invoice-bank { grid-template-columns: 1.3fr 0.7fr; }
+  .invoice-bank { grid-template-columns: 1fr 1fr; }
   .invoice-top { padding-bottom: 12px; }
-  .invoice-title-row { margin: 14px 0 12px; }
+  .invoice-title-row { margin: 14px 0 12px; align-items: flex-end; }
   .invoice-logo-plate,
   .invoice-logo-plate img {
     -webkit-print-color-adjust: exact;

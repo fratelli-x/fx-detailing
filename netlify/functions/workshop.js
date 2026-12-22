@@ -433,6 +433,11 @@ function invoiceDraftPatch(body, current) {
     if (value === false) return { error: "Invalid due date" };
     patch.due_date = value;
   }
+  if (Object.prototype.hasOwnProperty.call(body, "deposit_paid")) {
+    const deposit = money(body.deposit_paid);
+    if (deposit < 0) return { error: "Deposit paid cannot be negative" };
+    patch.deposit_paid = deposit;
+  }
   if (Object.prototype.hasOwnProperty.call(body, "payment_method")) patch.payment_method = cleanLine(body.payment_method, 80) || null;
   if (Object.prototype.hasOwnProperty.call(body, "payment_reference")) patch.payment_reference = cleanLine(body.payment_reference, 80) || null;
   const lines = [
@@ -593,6 +598,8 @@ exports.handler = async function (event) {
         reference: reference,
         status: "Draft",
         issue_date: today,
+        due_date: today,
+        deposit_paid: 0,
         line_items: lines,
         subtotal: totals.subtotal,
         total: totals.total,
@@ -640,6 +647,7 @@ exports.handler = async function (event) {
         line_items: lines,
         subtotal: totals.subtotal,
         total: totals.total,
+        deposit_paid: money(invoice.deposit_paid),
         vat_registered: false,
         vat_note: NO_VAT_NOTE,
         payment: publicSettings(settings),
@@ -648,6 +656,7 @@ exports.handler = async function (event) {
       const saved = await supabase.from("invoices").update({
         status: "Issued",
         issue_date: issueDate,
+        due_date: invoice.due_date || issueDate,
         line_items: lines,
         subtotal: totals.subtotal,
         total: totals.total,
@@ -701,7 +710,8 @@ exports.handler = async function (event) {
         reference: reference,
         status: "Draft",
         issue_date: new Date().toISOString().slice(0, 10),
-        due_date: invoice.due_date,
+        due_date: invoice.due_date || new Date().toISOString().slice(0, 10),
+        deposit_paid: money(invoice.deposit_paid),
         line_items: lines,
         subtotal: totals.subtotal,
         total: totals.total,
