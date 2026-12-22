@@ -25,6 +25,62 @@
   border-color: #ed1c25;
   color: #fff;
 }
+.inbox-page main .workshop-actions button,
+.inbox-page main .workshop-actions a {
+  width: auto;
+  min-height: 26px;
+  padding: 3px 6px;
+  border: 1px solid #141414;
+  border-radius: 4px;
+  background: #fff;
+  color: #141414;
+  font: 700 0.64rem/1 Oswald, "Arial Narrow", sans-serif;
+  letter-spacing: 0.02em;
+}
+.inbox-page main .workshop-actions .is-priority {
+  background: #ed1c25;
+  border-color: #ed1c25;
+  color: #fff;
+}
+.inbox-row-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin-top: 4px;
+}
+.inbox-row-actions .workshop-actions {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+}
+.inbox-page main .inbox-row-actions button.inbox-delete {
+  flex: 0 0 auto;
+  width: auto;
+  margin-top: 0;
+  min-height: 26px;
+  padding: 3px 5px;
+}
+.inbox-row-actions .workshop-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 3px 2px;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .inbox-table td.inbox-status-col .inbox-row-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .inbox-page main .inbox-table .workshop-actions button {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+}
 .workshop-panel {
   position: fixed;
   inset: 0;
@@ -123,10 +179,55 @@
 }
 .doc-brand img {
   width: 180px;
-  height: auto;
+  height: 25px;
+  object-fit: contain;
   background: #111;
-  padding: 8px 10px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
+.invoice-company {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  padding: 10px;
+  background: #111;
+  color: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.invoice-company img {
+  width: 180px;
+  height: 25px;
+  object-fit: contain;
+  background: #111;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.invoice-company-copy p,
+.invoice-company-copy strong,
+.invoice-company-copy h1 {
+  display: block;
+  margin: 0 0 4px;
+  color: #fff;
+}
+.invoice-print-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  border: 1px solid #141414;
+  background: #141414;
+  color: #fff;
+  font: 700 0.82rem/1.1 Oswald, "Arial Narrow", sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.doc-brand.invoice-company { margin-bottom: 12px; }
 .doc-meta,
 .doc-grid {
   display: grid;
@@ -173,8 +274,8 @@
   .doc-sign { grid-template-columns: 1fr; }
 }
 @media print {
-  @page { size: A4; margin: 12mm; }
-  body.doc-page { background: #fff; }
+  @page { size: A4; margin: 10mm; }
+  html, body.doc-page { background: #fff; }
   .doc-toolbar,
   .doc-gate,
   .site-header,
@@ -183,5 +284,20 @@
     width: auto;
     margin: 0;
     padding: 0;
+  }
+  .doc-invoice {
+    font-size: 11px;
+    line-height: 1.25;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .doc-invoice table { margin: 6px 0; }
+  .doc-invoice th,
+  .doc-invoice td { padding: 3px 5px; }
+  .doc-invoice .doc-footer { margin-top: 8px; font-size: 10px; }
+  .doc-invoice .invoice-company,
+  .doc-invoice .invoice-company img {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

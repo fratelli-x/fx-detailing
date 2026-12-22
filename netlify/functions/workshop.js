@@ -319,6 +319,8 @@ function publicSettings(settings) {
     iban: source.iban || defaults.iban,
     swift: source.swift || defaults.swift,
     payment_terms: source.payment_terms || defaults.payment_terms,
+    company_name: "FX Detailing Ltd",
+    trading_address: source.trading_address || "The Barn, Westcoats Farm, Stan Hill, Charlwood, Surrey, RH6 0ES",
     vat_registered: false,
     vat_note: NO_VAT_NOTE
   };
@@ -327,10 +329,21 @@ function publicSettings(settings) {
 function invoicePayload(invoice, settings) {
   if (!invoice) return null;
   const snapshot = invoice.billing_snapshot && typeof invoice.billing_snapshot === "object" ? invoice.billing_snapshot : null;
+  const current = publicSettings(settings);
+  const stored = snapshot && snapshot.payment ? snapshot.payment : null;
+  const payment = stored
+    ? Object.assign({}, current, stored, {
+      company_name: current.company_name,
+      company_number: stored.company_number || current.company_number,
+      trading_address: stored.trading_address || current.trading_address,
+      vat_registered: false,
+      vat_note: NO_VAT_NOTE
+    })
+    : current;
   return Object.assign({}, invoice, {
     vat_registered: false,
     vat_note: NO_VAT_NOTE,
-    payment: snapshot && snapshot.payment ? snapshot.payment : publicSettings(settings)
+    payment: payment
   });
 }
 

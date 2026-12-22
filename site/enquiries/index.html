@@ -35,7 +35,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/styles.css?v=pc6">
-  <link rel="stylesheet" href="/css/workshop.css?v=2">
+  <link rel="stylesheet" href="/css/workshop.css?v=4">
   <style>
     .inbox-page main {
       max-width: min(1200px, calc(100% - 32px));
@@ -214,14 +214,14 @@
     .inbox-table col.col-source { width: 5.5%; }
     .inbox-table col.col-name { width: 12.5%; }
     .inbox-table col.col-phone { width: 6%; }
-    .inbox-table col.col-email { width: 13%; }
-    .inbox-table col.col-vehicle { width: 13.5%; }
+    .inbox-table col.col-email { width: 11%; }
+    .inbox-table col.col-vehicle { width: 11.5%; }
     .inbox-table col.col-registration { width: 7%; }
     .inbox-table col.col-service { width: 5.5%; }
     .inbox-table col.col-newsletter { width: 6.2%; }
     .inbox-table col.col-booking { width: 7.3%; }
     .inbox-table col.col-courtesy { width: 5%; }
-    .inbox-table col.col-status { width: 12%; }
+    .inbox-table col.col-status { width: 16%; }
     .inbox-table th,
     .inbox-table td {
       border-bottom: 1px solid #c8c8c8;
@@ -300,7 +300,7 @@
       position: sticky;
       right: 0;
       z-index: 2;
-      width: 12%;
+      width: 16%;
       min-width: 0;
       box-sizing: border-box;
       border-left: 2px solid #d0d0d0;
@@ -1205,7 +1205,7 @@
     </div>
     <p class="fine">FX Detailing LTD · Charlwood, Surrey</p>
   </footer>
-  <script src="/js/workshop.js?v=2"></script>
+  <script src="/js/workshop.js?v=4"></script>
   <script>
     (function () {
       var toggle = document.querySelector(".menu-toggle");
@@ -2037,9 +2037,12 @@
             deleteEnquiry(row);
           });
           remove.addEventListener("mousedown", function (event) { event.stopPropagation(); });
+          var rowActions = document.createElement("div");
+          rowActions.className = "inbox-row-actions";
+          rowActions.appendChild(remove);
           statusCell.appendChild(summaryStatus);
           statusCell.appendChild(select);
-          statusCell.appendChild(remove);
+          statusCell.appendChild(rowActions);
           tr.appendChild(statusCell);
           if (window.FXWorkshop) window.FXWorkshop.decorateRow(tr, row);
           tr.addEventListener("click", function () { openPopup(row); });
