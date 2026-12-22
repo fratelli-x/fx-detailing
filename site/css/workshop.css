@@ -1,0 +1,187 @@
+.workshop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.workshop-actions button,
+.workshop-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #141414;
+  background: #fff;
+  color: #141414;
+  font: 700 0.72rem/1.1 Oswald, "Arial Narrow", sans-serif;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.workshop-actions .is-priority {
+  background: #ed1c25;
+  border-color: #ed1c25;
+  color: #fff;
+}
+.workshop-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.workshop-panel[hidden] { display: none; }
+.workshop-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 20, 0.55);
+}
+.workshop-card {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: #fff;
+  color: #141414;
+  padding: 18px;
+  box-sizing: border-box;
+}
+.workshop-card h2 { margin: 0 0 12px; }
+.workshop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.workshop-grid label,
+.workshop-card label {
+  display: grid;
+  gap: 4px;
+  color: #141414;
+  font-size: 0.85rem;
+}
+.workshop-grid .is-wide,
+.workshop-card .is-wide { grid-column: 1 / -1; }
+.workshop-card input,
+.workshop-card select,
+.workshop-card textarea {
+  width: 100%;
+  box-sizing: border-box;
+  color: #141414;
+  background: #fff;
+}
+.workshop-lines {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+.workshop-lines th,
+.workshop-lines td {
+  border: 1px solid #d0d0d0;
+  padding: 4px;
+  text-align: left;
+}
+.workshop-note,
+.workshop-error { margin: 8px 0; }
+.workshop-error { color: #8f1d1d; }
+.workshop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.doc-page {
+  margin: 0;
+  background: #ececec;
+  color: #141414;
+}
+.doc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px;
+}
+.doc-sheet {
+  width: min(210mm, calc(100% - 24px));
+  margin: 0 auto 24px;
+  background: #fff;
+  padding: 16mm;
+  box-sizing: border-box;
+}
+.doc-sheet h1,
+.doc-sheet h2 { margin: 0 0 8px; }
+.doc-brand {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 2px solid #141414;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.doc-brand img {
+  width: 180px;
+  height: auto;
+  background: #111;
+  padding: 8px 10px;
+}
+.doc-meta,
+.doc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 18px;
+}
+.doc-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+.doc-sheet th,
+.doc-sheet td {
+  border: 1px solid #ccc;
+  padding: 6px;
+  text-align: left;
+  vertical-align: top;
+}
+.doc-sign {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 24px;
+}
+.doc-sign p {
+  border-top: 1px solid #141414;
+  padding-top: 6px;
+  min-height: 48px;
+}
+.doc-footer {
+  margin-top: 18px;
+  font-size: 0.92rem;
+}
+.doc-gate {
+  max-width: 360px;
+  margin: 48px auto;
+  background: #fff;
+  padding: 18px;
+}
+@media (max-width: 720px) {
+  .workshop-grid,
+  .doc-meta,
+  .doc-grid,
+  .doc-sign { grid-template-columns: 1fr; }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body.doc-page { background: #fff; }
+  .doc-toolbar,
+  .doc-gate,
+  .site-header,
+  .site-footer { display: none !important; }
+  .doc-sheet {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+}

@@ -344,6 +344,28 @@
   to = "/ceramic/"
   status = 301
 
+# Workshop print pages stay behind the CRM password. The static document page
+# reads the enquiry id from the URL and loads the record through the API.
+[[redirects]]
+  from = "/enquiries/:id/job-sheet"
+  to = "/enquiries/document/"
+  status = 200
+
+[[redirects]]
+  from = "/enquiries/:id/job-sheet/"
+  to = "/enquiries/document/"
+  status = 200
+
+[[redirects]]
+  from = "/enquiries/:id/invoice"
+  to = "/enquiries/document/"
+  status = 200
+
+[[redirects]]
+  from = "/enquiries/:id/invoice/"
+  to = "/enquiries/document/"
+  status = 200
+
 # Canonical host is set in the Netlify dashboard, not in the repo.
 # An apex-to-www rule here is rejected as an invalid proxy destination
 # and loops with that dashboard setting.

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Workshop document | FX Detailing</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/css/workshop.css?v=2">
+</head>
+<body class="doc-page">
+  <section id="doc-gate" class="doc-gate">
+    <form id="doc-password-form">
+      <h1>Enquiries</h1>
+      <label>Password
+        <input id="doc-password" type="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit">Open document</button>
+      <p id="doc-password-error" hidden>That password was not accepted.</p>
+    </form>
+  </section>
+  <div id="doc-app" hidden>
+    <div class="doc-toolbar">
+      <button type="button" id="doc-print">Print / Save PDF</button>
+      <a href="/enquiries/">Back to enquiries</a>
+    </div>
+    <article id="doc-sheet" class="doc-sheet"></article>
+  </div>
+  <script>
+    (function () {
+      var KEY = "fxEnquiriesPassword";
+      var gate = document.getElementById("doc-gate");
+      var app = document.getElementById("doc-app");
+      var error = document.getElementById("doc-password-error");
+      var sheet = document.getElementById("doc-sheet");
+      var password = "";
+
+      function text(value) { return value == null ? "" : String(value); }
+
+      function money(value) {
+        var number = Number(value);
+        if (!isFinite(number)) number = 0;
+        return "£" + number.toFixed(2);
+      }
+
+      function when(value) {
+        var raw = text(value);
+        if (!raw) return "";
+        return raw.replace("T", " ").slice(0, 16);
+      }
+
+      function route() {
+        var match = location.pathname.match(/^\/enquiries\/([A-Za-z0-9-]+)\/(job-sheet|invoice)\/?$/);
+        if (!match) return null;
+        return { id: match[1], kind: match[2] };
+      }
+
+      function add(parent, tag, value) {
+        var node = document.createElement(tag);
+        node.textContent = text(value);
+        parent.appendChild(node);
+        return node;
+      }
+
+      function row(table, label, value) {
+        var tr = document.createElement("tr");
+        var th = document.createElement("th");
+        th.textContent = label;
+        var td = document.createElement("td");
+        td.textContent = text(value);
+        tr.appendChild(th);
+        tr.appendChild(td);
+        table.appendChild(tr);
+      }
+
+      function renderJob(data) {
+        var job = data.job_sheet;
+        sheet.textContent = "";
+        if (!job) {
+          add(sheet, "p", "No job sheet has been created for this enquiry.");
+          return;
+        }
+        var brand = document.createElement("div");
+        brand.className = "doc-brand";
+        var logo = document.createElement("img");
+        logo.src = "/images/logo.png";
+        logo.alt = "FX Detailing";
+        brand.appendChild(logo);
+        var meta = document.createElement("div");
+        add(meta, "h1", "Job sheet");
+        add(meta, "p", job.reference);
+        add(meta, "p", "Status: " + text(job.status));
+        brand.appendChild(meta);
+        sheet.appendChild(brand);
+
+        var table = document.createElement("table");
+        row(table, "Enquiry date", job.enquiry_date);
+        row(table, "Customer", job.customer_name);
+        row(table, "Phone", job.customer_phone);
+        row(table, "Email", job.customer_email);
+        row(table, "Address", job.customer_address);
+        row(table, "Vehicle", job.vehicle);
+        row(table, "Registration", job.registration);
+        row(table, "Service", job.service);
+        row(table, "Booking", when(job.booking_at));
+        row(table, "Drop-off", when(job.drop_off_at));
+        row(table, "Collection", when(job.collection_at));
+        row(table, "Technician", job.technician);
+        row(table, "Mileage in", job.mileage_in == null ? "" : job.mileage_in);
+        row(table, "Mileage out", job.mileage_out == null ? "" : job.mileage_out);
+        row(table, "Courtesy car", job.courtesy_car ? "Yes" : "No");
+        row(table, "Inspection notes", job.inspection_notes);
+        row(table, "Work notes", job.work_notes);
+        sheet.appendChild(table);
+
+        add(sheet, "h2", "Checklist");
+        var list = document.createElement("ul");
+        (job.checklist || []).forEach(function (item) {
+          add(list, "li", (item && item.done ? "Done: " : "To do: ") + text(item && item.label));
+        });
+        sheet.appendChild(list);
+
+        if (job.extras && job.extras.length) {
+          add(sheet, "h2", "Extras");
+          var extras = document.createElement("table");
+          job.extras.forEach(function (item) {
+            row(extras, item.description, (item.qty || 1) + " × " + money(item.unit_price));
+          });
+          sheet.appendChild(extras);
+        }
+
+        var sign = document.createElement("div");
+        sign.className = "doc-sign";
+        var tech = document.createElement("div");
+        add(tech, "p", "Technician sign-off: " + text(job.technician_signoff));
+        var customer = document.createElement("div");
+        add(customer, "p", "Customer handover: " + text(job.customer_signoff));
+        sign.appendChild(tech);
+        sign.appendChild(customer);
+        sheet.appendChild(sign);
+
+        var footer = document.createElement("div");
+        footer.className = "doc-footer";
+        add(footer, "p", "FX Detailing LTD · The Barn, Westcoats Farm, Stan Hill, Charlwood, Surrey, RH6 0ES");
+        add(footer, "p", "07548 703902 · enquiries@fxdetailing.co.uk");
+        sheet.appendChild(footer);
+        document.title = job.reference + " | FX Detailing";
+      }
+
+      function renderInvoice(data) {
+        var invoice = data.invoice;
+        sheet.textContent = "";
+        if (!invoice) {
+          add(sheet, "p", "No invoice has been created for this enquiry.");
+          return;
+        }
+        var source = invoice.billing_snapshot && invoice.status !== "Draft" ? invoice.billing_snapshot : invoice;
+        var payment = (invoice.payment || (source && source.payment) || data.settings || {});
+        var brand = document.createElement("div");
+        brand.className = "doc-brand";
+        var logo = document.createElement("img");
+        logo.src = "/images/logo.png";
+        logo.alt = "FX Detailing";
+        brand.appendChild(logo);
+        var meta = document.createElement("div");
+        add(meta, "h1", invoice.status === "Void" ? "Void invoice" : "Invoice");
+        add(meta, "p", invoice.reference);
+        add(meta, "p", "Status: " + text(invoice.status));
+        brand.appendChild(meta);
+        sheet.appendChild(brand);
+
+        var details = document.createElement("table");
+        row(details, "Customer", source.customer_name);
+        row(details, "Phone", source.customer_phone);
+        row(details, "Email", source.customer_email);
+        row(details, "Address", source.customer_address);
+        row(details, "Vehicle", source.vehicle);
+        row(details, "Registration", source.registration);
+        row(details, "Issue date", invoice.issue_date);
+        row(details, "Due date", invoice.due_date);
+        sheet.appendChild(details);
+
+        var lines = document.createElement("table");
+        var head = document.createElement("tr");
+        ["Description", "Qty", "Unit price", "Line total"].forEach(function (label) {
+          add(head, "th", label);
+        });
+        lines.appendChild(head);
+        (source.line_items || invoice.line_items || []).forEach(function (item) {
+          var tr = document.createElement("tr");
+          add(tr, "td", item.description);
+          add(tr, "td", item.qty);
+          add(tr, "td", money(item.unit_price));
+          add(tr, "td", money(item.line_total));
+          lines.appendChild(tr);
+        });
+        sheet.appendChild(lines);
+
+        var totals = document.createElement("table");
+        row(totals, "Total", money(source.total != null ? source.total : invoice.total));
+        sheet.appendChild(totals);
+
+        var footer = document.createElement("div");
+        footer.className = "doc-footer";
+        add(footer, "p", "FX Detailing LTD is not VAT registered. No VAT is charged on this invoice.");
+        add(footer, "p", payment.payment_terms || "Payment is due by the due date shown on this invoice.");
+        add(footer, "p", "Please quote invoice reference " + text(invoice.reference) + " when making payment.");
+        if (payment.bank_name) add(footer, "p", "Bank: " + text(payment.bank_name));
+        if (payment.bank_account_name) add(footer, "p", "Account name: " + text(payment.bank_account_name));
+        if (payment.bank_sort_code) add(footer, "p", "Sort code: " + text(payment.bank_sort_code));
+        if (payment.bank_account_number) add(footer, "p", "Account number: " + text(payment.bank_account_number));
+        if (payment.bank_address) add(footer, "p", "Bank address: " + text(payment.bank_address));
+        if (payment.iban) add(footer, "p", "IBAN: " + text(payment.iban));
+        if (payment.swift) add(footer, "p", "BIC/SWIFT: " + text(payment.swift));
+        if (invoice.payment_method || invoice.payment_reference) {
+          add(footer, "p", "Payment: " + text(invoice.payment_method) + " " + text(invoice.payment_reference));
+        }
+        add(footer, "p", "FX Detailing LTD · The Barn, Westcoats Farm, Stan Hill, Charlwood, Surrey, RH6 0ES");
+        add(footer, "p", "07548 703902 · enquiries@fxdetailing.co.uk");
+        if (payment.company_number) add(footer, "p", "Company number: " + payment.company_number);
+        sheet.appendChild(footer);
+        document.title = invoice.reference + " | FX Detailing";
+      }
+
+      function showGate(message) {
+        try { sessionStorage.removeItem(KEY); } catch (err) {}
+        password = "";
+        app.hidden = true;
+        gate.hidden = false;
+        sheet.textContent = "";
+        if (message) {
+          error.hidden = false;
+          error.textContent = message;
+        }
+      }
+
+      function load() {
+        var target = route();
+        if (!target) {
+          showGate("That document link is not valid.");
+          return;
+        }
+        fetch("/.netlify/functions/workshop?enquiry_id=" + encodeURIComponent(target.id), {
+          headers: { "x-admin-password": password }
+        }).then(function (response) {
+          if (response.status === 401) {
+            showGate("That password was not accepted.");
+            return null;
+          }
+          if (!response.ok) throw new Error("load");
+          return response.json();
+        }).then(function (data) {
+          if (!data) return;
+          gate.hidden = true;
+          app.hidden = false;
+          if (target.kind === "invoice") renderInvoice(data);
+          else renderJob(data);
+        }).catch(function () {
+          showGate("The document could not be opened.");
+        });
+      }
+
+      document.getElementById("doc-password-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        password = document.getElementById("doc-password").value;
+        try { sessionStorage.setItem(KEY, password); } catch (err) {}
+        error.hidden = true;
+        load();
+      });
+      document.getElementById("doc-print").addEventListener("click", function () {
+        window.print();
+      });
+
+      try { password = sessionStorage.getItem(KEY) || ""; } catch (err) { password = ""; }
+      if (password) load();
+    })();
+  </script>
+</body>
+</html>

@@ -35,6 +35,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/styles.css?v=pc6">
+  <link rel="stylesheet" href="/css/workshop.css?v=2">
   <style>
     .inbox-page main {
       max-width: min(1200px, calc(100% - 32px));
@@ -1204,6 +1205,7 @@
     </div>
     <p class="fine">FX Detailing LTD · Charlwood, Surrey</p>
   </footer>
+  <script src="/js/workshop.js?v=2"></script>
   <script>
     (function () {
       var toggle = document.querySelector(".menu-toggle");
@@ -1725,6 +1727,7 @@
         addPopupRow("Status", statusValue);
         popupStatus.value = STATUSES.indexOf(row.status) === -1 ? "New" : row.status;
         paintPopup(row);
+        if (window.FXWorkshop) window.FXWorkshop.decoratePopup(row);
       }
 
       function closePopup() {
@@ -2038,6 +2041,7 @@
           statusCell.appendChild(select);
           statusCell.appendChild(remove);
           tr.appendChild(statusCell);
+          if (window.FXWorkshop) window.FXWorkshop.decorateRow(tr, row);
           tr.addEventListener("click", function () { openPopup(row); });
           body.appendChild(tr);
         });

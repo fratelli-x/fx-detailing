@@ -1,0 +1,459 @@
+(function () {
+  var KEY = "fxEnquiriesPassword";
+  var panel = null;
+  var current = null;
+
+  function password() {
+    try { return sessionStorage.getItem(KEY) || ""; } catch (err) { return ""; }
+  }
+
+  function text(value) { return value == null ? "" : String(value); }
+
+  function money(value) {
+    var number = Number(value);
+    if (!isFinite(number)) number = 0;
+    return Math.round(number * 100) / 100;
+  }
+
+  function localValue(value) {
+    var raw = text(value);
+    var match = raw.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
+    return match ? match[1] + "T" + match[2] : "";
+  }
+
+  function api(method, body) {
+    var options = {
+      method: method,
+      headers: { "x-admin-password": password() }
+    };
+    if (method !== "GET" && body) {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(body);
+    }
+    var url = "/.netlify/functions/workshop";
+    if (method === "GET") url += "?enquiry_id=" + encodeURIComponent(body);
+    return fetch(url, options).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (response.status === 401) throw new Error("auth");
+        if (!response.ok) throw new Error(data.error || "Workshop request failed");
+        return data;
+      });
+    });
+  }
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === "text") node.textContent = attrs[key];
+      else if (key === "className") node.className = attrs[key];
+      else node.setAttribute(key, attrs[key]);
+    });
+    (children || []).forEach(function (child) { node.appendChild(child); });
+    return node;
+  }
+
+  function field(label, input) {
+    var wrap = el("label", { text: label });
+    wrap.appendChild(input);
+    return wrap;
+  }
+
+  function input(name, type, value) {
+    var node = el(type === "textarea" ? "textarea" : "input");
+    if (type && type !== "textarea") node.type = type;
+    node.name = name;
+    node.value = text(value);
+    return node;
+  }
+
+  function ensurePanel() {
+    if (panel) return panel;
+    panel = el("div", { className: "workshop-panel", hidden: "hidden" });
+    panel.innerHTML = '<div class="workshop-backdrop"></div><div class="workshop-card" role="dialog" aria-modal="true"></div>';
+    panel.querySelector(".workshop-backdrop").addEventListener("click", close);
+    document.body.appendChild(panel);
+    return panel;
+  }
+
+  function close() {
+    if (panel) panel.hidden = true;
+    current = null;
+  }
+
+  function showError(card, message) {
+    var note = card.querySelector(".workshop-error");
+    if (!note) {
+      note = el("p", { className: "workshop-error" });
+      card.appendChild(note);
+    }
+    note.textContent = message;
+  }
+
+  function button(label, handler) {
+    var node = el("button", { type: "button", text: label });
+    node.addEventListener("click", handler);
+    return node;
+  }
+
+  function link(label, href) {
+    return el("a", { href: href, text: label });
+  }
+
+  function openJob(enquiryId) {
+    api("GET", enquiryId).then(function (data) {
+      if (!data.job_sheet) {
+        return api("POST", { action: "create_job_sheet", enquiry_id: enquiryId }).then(function () {
+          return api("GET", enquiryId);
+        });
+      }
+      return data;
+    }).then(renderJob).catch(function (error) {
+      window.alert(error.message === "auth" ? "That password was not accepted." : error.message);
+    });
+  }
+
+  function openInvoice(enquiryId, fromJobSheet) {
+    api("GET", enquiryId).then(function (data) {
+      if (!data.invoice || data.invoice.status === "Void") {
+        return api("POST", {
+          action: "create_invoice",
+          enquiry_id: enquiryId,
+          from_job_sheet: !!fromJobSheet
+        }).then(function () { return api("GET", enquiryId); });
+      }
+      return data;
+    }).then(renderInvoice).catch(function (error) {
+      window.alert(error.message === "auth" ? "That password was not accepted." : error.message);
+    });
+  }
+
+  function renderJob(data) {
+    var job = data.job_sheet;
+    current = data;
+    var host = ensurePanel();
+    var card = host.querySelector(".workshop-card");
+    card.textContent = "";
+    card.appendChild(el("h2", { text: "Job sheet " + job.reference }));
+    card.appendChild(el("p", { className: "workshop-note", text: "Status: " + job.status }));
+    card.appendChild(el("p", { className: "workshop-note", text: "Enquiry date: " + text(job.enquiry_date) }));
+    var locked = job.status === "Locked";
+    var grid = el("div", { className: "workshop-grid" });
+    var fields = {
+      customer_name: input("customer_name", "text", job.customer_name),
+      customer_phone: input("customer_phone", "tel", job.customer_phone),
+      customer_email: input("customer_email", "email", job.customer_email),
+      vehicle: input("vehicle", "text", job.vehicle),
+      registration: input("registration", "text", job.registration),
+      service: input("service", "text", job.service),
+      booking_at: input("booking_at", "datetime-local", localValue(job.booking_at)),
+      drop_off_at: input("drop_off_at", "datetime-local", localValue(job.drop_off_at)),
+      collection_at: input("collection_at", "datetime-local", localValue(job.collection_at)),
+      technician: input("technician", "text", job.technician),
+      mileage_in: input("mileage_in", "number", job.mileage_in),
+      mileage_out: input("mileage_out", "number", job.mileage_out),
+      technician_signoff: input("technician_signoff", "text", job.technician_signoff),
+      customer_signoff: input("customer_signoff", "text", job.customer_signoff)
+    };
+    var address = input("customer_address", "textarea", job.customer_address);
+    var inspection = input("inspection_notes", "textarea", job.inspection_notes);
+    var work = input("work_notes", "textarea", job.work_notes);
+    var courtesy = el("select");
+    ["Yes", "No"].forEach(function (choice) {
+      var option = el("option", { value: choice, text: choice });
+      courtesy.appendChild(option);
+    });
+    courtesy.value = job.courtesy_car ? "Yes" : "No";
+    var status = el("select");
+    ["Draft", "In Progress", "Completed"].forEach(function (choice) {
+      status.appendChild(el("option", { value: choice, text: choice }));
+    });
+    status.value = job.status === "Locked" ? "Completed" : job.status;
+    Object.keys(fields).forEach(function (key) {
+      fields[key].disabled = locked;
+      grid.appendChild(field(key.replace(/_/g, " "), fields[key]));
+    });
+    courtesy.disabled = locked;
+    status.disabled = locked;
+    address.disabled = locked;
+    inspection.disabled = locked;
+    work.disabled = locked;
+    grid.appendChild(field("Courtesy car", courtesy));
+    grid.appendChild(field("Status", status));
+    var addressWrap = field("Address", address);
+    addressWrap.className = "is-wide";
+    var inspectionWrap = field("Inspection notes", inspection);
+    inspectionWrap.className = "is-wide";
+    var workWrap = field("Work notes", work);
+    workWrap.className = "is-wide";
+    grid.appendChild(addressWrap);
+    grid.appendChild(inspectionWrap);
+    grid.appendChild(workWrap);
+    card.appendChild(grid);
+
+    var checklist = el("div", { className: "is-wide" });
+    checklist.appendChild(el("h3", { text: "Checklist" }));
+    (job.checklist || []).forEach(function (item, index) {
+      var label = el("label");
+      var box = el("input", { type: "checkbox" });
+      box.checked = !!(item && item.done);
+      box.disabled = locked;
+      box.dataset.index = String(index);
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(" " + text(item && item.label)));
+      checklist.appendChild(label);
+    });
+    card.appendChild(checklist);
+
+    var extras = el("div");
+    extras.appendChild(el("h3", { text: "Extras" }));
+    var extraList = el("div", { id: "workshop-extras" });
+    function addExtra(item) {
+      var row = el("div", { className: "workshop-grid" });
+      row.appendChild(field("Description", input("description", "text", item && item.description)));
+      row.appendChild(field("Qty", input("qty", "number", item && item.qty != null ? item.qty : 1)));
+      row.appendChild(field("Unit price", input("unit_price", "number", item && item.unit_price != null ? item.unit_price : 0)));
+      extraList.appendChild(row);
+    }
+    (job.extras || []).forEach(addExtra);
+    extras.appendChild(extraList);
+    if (!locked) extras.appendChild(button("Add extra", function () { addExtra(null); }));
+    card.appendChild(extras);
+
+    function payload() {
+      var body = {
+        action: "save_job_sheet",
+        enquiry_id: job.enquiry_id,
+        status: status.value,
+        courtesy_car: courtesy.value === "Yes",
+        customer_address: address.value,
+        inspection_notes: inspection.value,
+        work_notes: work.value,
+        checklist: Array.prototype.map.call(checklist.querySelectorAll("input[type=checkbox]"), function (box, index) {
+          return { label: (job.checklist[index] && job.checklist[index].label) || "", done: box.checked };
+        }),
+        extras: Array.prototype.map.call(extraList.children, function (row) {
+          var inputs = row.querySelectorAll("input");
+          return { description: inputs[0].value, qty: inputs[1].value, unit_price: inputs[2].value };
+        })
+      };
+      Object.keys(fields).forEach(function (key) { body[key] = fields[key].value; });
+      return body;
+    }
+
+    var toolbar = el("div", { className: "workshop-toolbar" });
+    if (!locked) {
+      toolbar.appendChild(button("Save job sheet", function () {
+        api("POST", payload()).then(function () { return api("GET", job.enquiry_id); }).then(renderJob).catch(function (error) {
+          showError(card, error.message);
+        });
+      }));
+    }
+    toolbar.appendChild(link("Print / Save PDF", "/enquiries/" + encodeURIComponent(job.enquiry_id) + "/job-sheet"));
+    if (job.status === "Completed" || job.status === "Locked") {
+      toolbar.appendChild(button("Create invoice", function () { openInvoice(job.enquiry_id, true); }));
+    }
+    toolbar.appendChild(button("Close", close));
+    card.appendChild(toolbar);
+    host.hidden = false;
+  }
+
+  function renderInvoice(data) {
+    var invoice = data.invoice;
+    current = data;
+    var host = ensurePanel();
+    var card = host.querySelector(".workshop-card");
+    card.textContent = "";
+    card.appendChild(el("h2", { text: "Invoice " + invoice.reference }));
+    card.appendChild(el("p", { className: "workshop-note", text: "Status: " + invoice.status + ". FX Detailing LTD is not VAT registered, so this invoice does not include VAT." }));
+    var locked = invoice.status !== "Draft";
+    var grid = el("div", { className: "workshop-grid" });
+    var fields = {
+      customer_name: input("customer_name", "text", invoice.customer_name),
+      customer_phone: input("customer_phone", "tel", invoice.customer_phone),
+      customer_email: input("customer_email", "email", invoice.customer_email),
+      vehicle: input("vehicle", "text", invoice.vehicle),
+      registration: input("registration", "text", invoice.registration),
+      service: input("service", "text", invoice.service),
+      issue_date: input("issue_date", "date", invoice.issue_date),
+      due_date: input("due_date", "date", invoice.due_date),
+      payment_method: input("payment_method", "text", invoice.payment_method),
+      payment_reference: input("payment_reference", "text", invoice.payment_reference)
+    };
+    var address = input("customer_address", "textarea", invoice.customer_address);
+    Object.keys(fields).forEach(function (key) {
+      fields[key].disabled = locked && key !== "payment_method" && key !== "payment_reference";
+      if (locked && (key === "payment_method" || key === "payment_reference")) fields[key].disabled = invoice.status === "Void" || invoice.status === "Paid";
+      grid.appendChild(field(key.replace(/_/g, " "), fields[key]));
+    });
+    address.disabled = locked;
+    var addressWrap = field("Address", address);
+    addressWrap.className = "is-wide";
+    grid.appendChild(addressWrap);
+    card.appendChild(grid);
+
+    var lines = el("div", { id: "workshop-lines" });
+    function addLine(item) {
+      var row = el("div", { className: "workshop-grid" });
+      var description = input("description", "text", item && item.description);
+      var qty = input("qty", "number", item && item.qty != null ? item.qty : 1);
+      var price = input("unit_price", "number", item && item.unit_price != null ? item.unit_price : 0);
+      description.disabled = locked;
+      qty.disabled = locked;
+      price.disabled = locked;
+      row.appendChild(field("Description", description));
+      row.appendChild(field("Qty", qty));
+      row.appendChild(field("Unit price", price));
+      lines.appendChild(row);
+    }
+    (invoice.line_items || []).forEach(addLine);
+    card.appendChild(el("h3", { text: "Line items" }));
+    card.appendChild(lines);
+    if (!locked) card.appendChild(button("Add line", function () { addLine(null); }));
+
+    var total = (invoice.line_items || []).reduce(function (sum, item) {
+      return sum + money(item.line_total);
+    }, 0);
+    card.appendChild(el("p", { text: "Total: £" + money(invoice.total != null ? invoice.total : total).toFixed(2) }));
+
+    var settings = data.settings || {};
+    var bank = el("div", { className: "workshop-grid" });
+    var bankFields = {
+      bank_name: input("bank_name", "text", settings.bank_name),
+      bank_account_name: input("bank_account_name", "text", settings.bank_account_name),
+      bank_sort_code: input("bank_sort_code", "text", settings.bank_sort_code),
+      bank_account_number: input("bank_account_number", "text", settings.bank_account_number),
+      bank_address: input("bank_address", "text", settings.bank_address),
+      iban: input("iban", "text", settings.iban),
+      swift: input("swift", "text", settings.swift),
+      company_number: input("company_number", "text", settings.company_number)
+    };
+    Object.keys(bankFields).forEach(function (key) {
+      bankFields[key].disabled = locked;
+      bank.appendChild(field(key.replace(/_/g, " "), bankFields[key]));
+    });
+    var terms = input("payment_terms", "textarea", settings.payment_terms);
+    terms.disabled = locked;
+    var termsWrap = field("Payment terms", terms);
+    termsWrap.className = "is-wide";
+    bank.appendChild(termsWrap);
+    card.appendChild(el("h3", { text: "Payment details" }));
+    card.appendChild(bank);
+
+    function linePayload() {
+      return Array.prototype.map.call(lines.children, function (row) {
+        var inputs = row.querySelectorAll("input");
+        return { description: inputs[0].value, qty: inputs[1].value, unit_price: inputs[2].value };
+      });
+    }
+
+    function saveSettings() {
+      return api("POST", {
+        action: "save_settings",
+        bank_name: bankFields.bank_name.value,
+        bank_account_name: bankFields.bank_account_name.value,
+        bank_sort_code: bankFields.bank_sort_code.value,
+        bank_account_number: bankFields.bank_account_number.value,
+        bank_address: bankFields.bank_address.value,
+        iban: bankFields.iban.value,
+        swift: bankFields.swift.value,
+        company_number: bankFields.company_number.value,
+        payment_terms: terms.value
+      });
+    }
+
+    var toolbar = el("div", { className: "workshop-toolbar" });
+    if (!locked) {
+      toolbar.appendChild(button("Save draft", function () {
+        var body = {
+          action: "save_invoice",
+          enquiry_id: invoice.enquiry_id,
+          customer_address: address.value,
+          line_items: linePayload()
+        };
+        Object.keys(fields).forEach(function (key) { body[key] = fields[key].value; });
+        saveSettings().then(function () { return api("POST", body); }).then(function () {
+          return api("GET", invoice.enquiry_id);
+        }).then(renderInvoice).catch(function (error) { showError(card, error.message); });
+      }));
+      toolbar.appendChild(button("Issue invoice", function () {
+        var body = {
+          action: "save_invoice",
+          enquiry_id: invoice.enquiry_id,
+          customer_address: address.value,
+          line_items: linePayload()
+        };
+        Object.keys(fields).forEach(function (key) { body[key] = fields[key].value; });
+        saveSettings().then(function () { return api("POST", body); }).then(function () {
+          return api("POST", { action: "issue_invoice", enquiry_id: invoice.enquiry_id });
+        }).then(function () { return api("GET", invoice.enquiry_id); }).then(renderInvoice).catch(function (error) {
+          showError(card, error.message);
+        });
+      }));
+    }
+    if (invoice.status === "Issued") {
+      toolbar.appendChild(button("Mark paid", function () {
+        api("POST", {
+          action: "pay_invoice",
+          enquiry_id: invoice.enquiry_id,
+          payment_method: fields.payment_method.value,
+          payment_reference: fields.payment_reference.value
+        }).then(function () { return api("GET", invoice.enquiry_id); }).then(renderInvoice).catch(function (error) {
+          showError(card, error.message);
+        });
+      }));
+    }
+    if (invoice.status === "Issued" || invoice.status === "Paid") {
+      toolbar.appendChild(button("Void invoice", function () {
+        api("POST", { action: "void_invoice", enquiry_id: invoice.enquiry_id }).then(function () {
+          return api("GET", invoice.enquiry_id);
+        }).then(renderInvoice).catch(function (error) { showError(card, error.message); });
+      }));
+    }
+    if (invoice.status !== "Draft") {
+      toolbar.appendChild(button("Clone to draft", function () {
+        api("POST", { action: "clone_invoice", enquiry_id: invoice.enquiry_id }).then(function () {
+          return api("GET", invoice.enquiry_id);
+        }).then(renderInvoice).catch(function (error) { showError(card, error.message); });
+      }));
+    }
+    toolbar.appendChild(link("Print / Save PDF", "/enquiries/" + encodeURIComponent(invoice.enquiry_id) + "/invoice"));
+    toolbar.appendChild(button("Close", close));
+    card.appendChild(toolbar);
+    host.hidden = false;
+  }
+
+  function actionButton(label, row, priority, handler) {
+    var node = el("button", { type: "button", text: label });
+    if (priority) node.className = "is-priority";
+    node.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      handler(String(row.id));
+    });
+    node.addEventListener("mousedown", function (event) { event.stopPropagation(); });
+    return node;
+  }
+
+  window.FXWorkshop = {
+    decorateRow: function (tr, row) {
+      var cell = tr.querySelector("td.inbox-status-col");
+      if (!cell || !row || row.id == null) return;
+      var actions = el("div", { className: "workshop-actions" });
+      var soon = row.status === "Booking Soon" || row.status === "Booked";
+      actions.appendChild(actionButton("Job Sheet", row, soon, openJob));
+      actions.appendChild(actionButton("Invoice", row, false, function (id) { openInvoice(id, false); }));
+      cell.appendChild(actions);
+    },
+    decoratePopup: function (row) {
+      var toolbar = document.querySelector("#inbox-popup .inbox-popup-toolbar");
+      if (!toolbar || !row || row.id == null) return;
+      var old = toolbar.querySelector(".workshop-actions");
+      if (old) old.remove();
+      var actions = el("div", { className: "workshop-actions" });
+      var soon = row.status === "Booking Soon" || row.status === "Booked";
+      actions.appendChild(actionButton("Job Sheet", row, soon, openJob));
+      actions.appendChild(actionButton("Invoice", row, false, function (id) { openInvoice(id, false); }));
+      toolbar.insertBefore(actions, toolbar.firstChild);
+    }
+  };
+})();
