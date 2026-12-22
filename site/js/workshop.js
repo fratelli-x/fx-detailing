@@ -194,7 +194,7 @@
     addressWrap.className = "is-wide";
     var inspectionWrap = field("Inspection notes", inspection);
     inspectionWrap.className = "is-wide";
-    var workWrap = field("Work notes", work);
+    var workWrap = field("Job description", work);
     workWrap.className = "is-wide";
     grid.appendChild(addressWrap);
     grid.appendChild(inspectionWrap);

@@ -220,8 +220,18 @@
 .doc-job { font-size: 15px; line-height: 1.45; }
 .doc-job h1 { font-size: 32px; }
 .doc-job h2 { font-size: 16px; }
+.doc-job .job-lines th {
+  font-size: 18px;
+  padding: 8px;
+}
 .doc-job .job-lines th:last-child,
 .doc-job .job-lines td:last-child { text-align: right; width: 22%; }
+.doc-job .job-lines td:first-child {
+  font-size: 16px;
+  line-height: 1.5;
+  height: 190px;
+  white-space: pre-wrap;
+}
 .doc-brand {
   display: flex;
   justify-content: space-between;

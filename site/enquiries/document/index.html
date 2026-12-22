@@ -7,7 +7,7 @@
   <title>Workshop document | FX Detailing</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/styles.css?v=pc6">
-  <link rel="stylesheet" href="/css/workshop.css?v=13">
+  <link rel="stylesheet" href="/css/workshop.css?v=14">
 </head>
 <body class="doc-page">
   <section id="doc-gate" class="doc-gate">
@@ -158,7 +158,7 @@
           add(tr, "td", price);
           jobs.appendChild(tr);
         }
-        jobRow(job.service, "");
+        jobRow(job.work_notes || job.service, "");
         (job.extras || []).forEach(function (item) {
           jobRow(item.description, money(item.unit_price));
         });
