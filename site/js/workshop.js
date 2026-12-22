@@ -257,14 +257,50 @@
     host.hidden = false;
   }
 
+  function companyHeader(settings) {
+    var source = settings || {};
+    var header = el("div", { className: "invoice-company" });
+    var logo = el("img", {
+      src: "/images/logo.png",
+      alt: "FX Detailing",
+      width: "180",
+      height: "25"
+    });
+    var copy = el("div", { className: "invoice-company-copy" });
+    copy.appendChild(el("strong", { text: source.company_name || "FX Detailing Ltd" }));
+    copy.appendChild(el("p", { text: source.vat_note || "FX Detailing Ltd is not VAT registered. No VAT is charged on this invoice." }));
+    if (source.company_number) copy.appendChild(el("p", { text: "Company number: " + source.company_number }));
+    copy.appendChild(el("p", { text: source.trading_address || "The Barn, Westcoats Farm, Stan Hill, Charlwood, Surrey, RH6 0ES" }));
+    header.appendChild(logo);
+    header.appendChild(copy);
+    return header;
+  }
+
+  function invoiceHeaderSource(data, invoice) {
+    var settings = (data && data.settings) || {};
+    var payment = (invoice && invoice.payment) || {};
+    return {
+      company_name: settings.company_name || payment.company_name,
+      company_number: settings.company_number || payment.company_number,
+      trading_address: settings.trading_address || payment.trading_address,
+      vat_note: settings.vat_note || payment.vat_note || (invoice && invoice.vat_note)
+    };
+  }
+
   function renderInvoice(data) {
     var invoice = data.invoice;
     current = data;
     var host = ensurePanel();
     var card = host.querySelector(".workshop-card");
     card.textContent = "";
+    card.appendChild(companyHeader(invoiceHeaderSource(data, invoice)));
     card.appendChild(el("h2", { text: "Invoice " + invoice.reference }));
-    card.appendChild(el("p", { className: "workshop-note", text: "Status: " + invoice.status + ". FX Detailing LTD is not VAT registered, so this invoice does not include VAT." }));
+    card.appendChild(el("p", { className: "workshop-note", text: "Status: " + invoice.status + ". This invoice does not include VAT." }));
+    var printButton = button("Print / Save PDF (A4)", function () {
+      window.location.href = "/enquiries/" + encodeURIComponent(invoice.enquiry_id) + "/invoice";
+    });
+    printButton.className = "invoice-print-action";
+    card.appendChild(printButton);
     var locked = invoice.status !== "Draft";
     var grid = el("div", { className: "workshop-grid" });
     var fields = {
@@ -416,7 +452,9 @@
         }).then(renderInvoice).catch(function (error) { showError(card, error.message); });
       }));
     }
-    toolbar.appendChild(link("Print / Save PDF", "/enquiries/" + encodeURIComponent(invoice.enquiry_id) + "/invoice"));
+    toolbar.appendChild(button("Print / Save PDF (A4)", function () {
+      window.location.href = "/enquiries/" + encodeURIComponent(invoice.enquiry_id) + "/invoice";
+    }));
     toolbar.appendChild(button("Close", close));
     card.appendChild(toolbar);
     host.hidden = false;
@@ -438,11 +476,12 @@
     decorateRow: function (tr, row) {
       var cell = tr.querySelector("td.inbox-status-col");
       if (!cell || !row || row.id == null) return;
+      var host = cell.querySelector(".inbox-row-actions") || cell;
       var actions = el("div", { className: "workshop-actions" });
       var soon = row.status === "Booking Soon" || row.status === "Booked";
       actions.appendChild(actionButton("Job Sheet", row, soon, openJob));
       actions.appendChild(actionButton("Invoice", row, false, function (id) { openInvoice(id, false); }));
-      cell.appendChild(actions);
+      host.appendChild(actions);
     },
     decoratePopup: function (row) {
       var toolbar = document.querySelector("#inbox-popup .inbox-popup-toolbar");

@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Workshop document | FX Detailing</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/workshop.css?v=2">
+  <link rel="stylesheet" href="/css/workshop.css?v=4">
 </head>
 <body class="doc-page">
   <section id="doc-gate" class="doc-gate">
@@ -21,7 +21,7 @@
   </section>
   <div id="doc-app" hidden>
     <div class="doc-toolbar">
-      <button type="button" id="doc-print">Print / Save PDF</button>
+      <button type="button" id="doc-print">Print / Save PDF (A4)</button>
       <a href="/enquiries/">Back to enquiries</a>
     </div>
     <article id="doc-sheet" class="doc-sheet"></article>
@@ -156,13 +156,26 @@
         }
         var source = invoice.billing_snapshot && invoice.status !== "Draft" ? invoice.billing_snapshot : invoice;
         var payment = (invoice.payment || (source && source.payment) || data.settings || {});
+        var settings = data.settings || {};
+        var companyName = settings.company_name || payment.company_name || "FX Detailing Ltd";
+        var companyNumber = settings.company_number || payment.company_number || "";
+        var tradingAddress = settings.trading_address || payment.trading_address || "The Barn, Westcoats Farm, Stan Hill, Charlwood, Surrey, RH6 0ES";
+        var vatNote = settings.vat_note || payment.vat_note || invoice.vat_note || "FX Detailing Ltd is not VAT registered. No VAT is charged on this invoice.";
+        sheet.className = "doc-sheet doc-invoice";
         var brand = document.createElement("div");
-        brand.className = "doc-brand";
+        brand.className = "doc-brand invoice-company";
         var logo = document.createElement("img");
         logo.src = "/images/logo.png";
         logo.alt = "FX Detailing";
+        logo.width = 180;
+        logo.height = 25;
         brand.appendChild(logo);
         var meta = document.createElement("div");
+        meta.className = "invoice-company-copy";
+        add(meta, "strong", companyName);
+        add(meta, "p", vatNote);
+        if (companyNumber) add(meta, "p", "Company number: " + companyNumber);
+        add(meta, "p", tradingAddress);
         add(meta, "h1", invoice.status === "Void" ? "Void invoice" : "Invoice");
         add(meta, "p", invoice.reference);
         add(meta, "p", "Status: " + text(invoice.status));
@@ -202,7 +215,6 @@
 
         var footer = document.createElement("div");
         footer.className = "doc-footer";
-        add(footer, "p", "FX Detailing LTD is not VAT registered. No VAT is charged on this invoice.");
         add(footer, "p", payment.payment_terms || "Payment is due by the due date shown on this invoice.");
         add(footer, "p", "Please quote invoice reference " + text(invoice.reference) + " when making payment.");
         if (payment.bank_name) add(footer, "p", "Bank: " + text(payment.bank_name));
@@ -215,9 +227,7 @@
         if (invoice.payment_method || invoice.payment_reference) {
           add(footer, "p", "Payment: " + text(invoice.payment_method) + " " + text(invoice.payment_reference));
         }
-        add(footer, "p", "FX Detailing LTD · The Barn, Westcoats Farm, Stan Hill, Charlwood, Surrey, RH6 0ES");
         add(footer, "p", "07548 703902 · enquiries@fxdetailing.co.uk");
-        if (payment.company_number) add(footer, "p", "Company number: " + payment.company_number);
         sheet.appendChild(footer);
         document.title = invoice.reference + " | FX Detailing";
       }
