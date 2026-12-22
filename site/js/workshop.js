@@ -421,6 +421,8 @@
       description.disabled = locked;
       qty.disabled = locked;
       price.disabled = locked;
+      qty.addEventListener("input", refreshTotal);
+      price.addEventListener("input", refreshTotal);
       choice.addEventListener("change", function () {
         if (choice.value) description.value = choice.value;
       });
@@ -443,15 +445,25 @@
       }
       lines.appendChild(row);
     }
+    function refreshTotal() {
+      var sum = 0;
+      Array.prototype.forEach.call(lines.children, function (row) {
+        var qty = money(row.querySelector("input[name=qty]").value);
+        var price = money(row.querySelector("input[name=unit_price]").value);
+        sum += qty * price;
+      });
+      totalNote.textContent = "Total: £" + money(sum).toFixed(2);
+    }
+    var totalNote = el("p", { text: "Total: £0.00" });
     (invoice.line_items || []).forEach(addLine);
     card.appendChild(el("h3", { text: "Line items" }));
     card.appendChild(lines);
-    if (!locked) card.appendChild(button("Add line", function () { addLine(null); }));
-
-    var total = (invoice.line_items || []).reduce(function (sum, item) {
-      return sum + money(item.line_total);
-    }, 0);
-    card.appendChild(el("p", { text: "Total: £" + money(invoice.total != null ? invoice.total : total).toFixed(2) }));
+    if (!locked) card.appendChild(button("Add line", function () {
+      addLine(null);
+      refreshTotal();
+    }));
+    card.appendChild(totalNote);
+    refreshTotal();
 
     var settings = data.settings || {};
     var bank = el("div", { className: "workshop-grid" });
