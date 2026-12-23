@@ -1,0 +1,18 @@
+# Old Shopify URLs from Search Console.
+# These rules are read before netlify.toml, so they win over the /pages/* and /blogs/* catch-alls.
+# Netlify matches a path with or without a trailing slash.
+
+# Closest live pages. Each destination exists in this publish directory.
+/pages/terms-conditions  /booking-policy/  301
+/pages/privacy-policy  /privacy-policy/  301
+/bodykitspricing  /bodykits/  301
+/blogs/luxury-car-detailing-blog/bmw-m4-competition-bodykit-installation-surrey  /projects/bmw-m4-competition-bodykit-installation-surrey/  301
+/pages/store-locator-1  /contact/  301
+
+# Leave these unmatched Shopify paths as 404. The thank-you path must stay
+# above the /pages/* homepage redirect in netlify.toml.
+/pages/thank-you-detailing  /404.html  404
+/cart/update  /404.html  404
+/b  /404.html  404
+/sf_private_access_tokens  /404.html  404
+/policies/shipping-policy  /404.html  404
