@@ -3393,6 +3393,12 @@ body.lightbox-open { overflow: hidden; }
   font-size: 25px;
   line-height: 0.9;
 }
+.page-bodykits .bodykit-gallery .bodykit-example-caption {
+  margin: -4px 0 12px;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.55;
+}
 .page-bodykits .bodykit-examples .bodykit-example-title:first-child { margin-top: 0; }
 .page-bodykits .bodykit-example-scroller { position: relative; }
 .page-bodykits .bodykit-scroll-arrow {
@@ -3626,6 +3632,7 @@ body.lightbox-open { overflow: hidden; }
   .page-bodykits .bodykit-gallery-footer a { margin-top: 12px; font-size: 12px; }
   .page-bodykits .bodykit-examples { margin-top: 28px; }
   .page-bodykits .bodykit-gallery .bodykit-example-title { margin-top: 22px; font-size: 19px; }
+  .page-bodykits .bodykit-gallery .bodykit-example-caption { font-size: 12px; }
   .page-bodykits .bodykit-example-grid { gap: 7px; }
   .page-bodykits .bodykit-example-grid button {
     flex: 0 0 calc((100% - 7px) / 2);
