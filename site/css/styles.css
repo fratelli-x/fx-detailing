@@ -537,7 +537,7 @@ button { font: inherit; cursor: pointer; }
 }
 .btn.dark:hover { background: var(--white); color: var(--black); }
 
-.section { padding: 56px 20px; }
+.section { padding: 56px 28px; }
 .home-intro,
 .home-standard,
 .home-visit { padding-top: 28px; padding-bottom: 28px; }
@@ -545,8 +545,8 @@ button { font: inherit; cursor: pointer; }
 .section.dark { background: var(--black); color: var(--white); }
 .section.mist,
 .ceramic-faq { 
-  padding-left: 20px;
-  padding-right: 20px;
+  padding-left: 28px;
+  padding-right: 28px;
 }
 .wrap { max-width: min(var(--max), 100%); margin: 0 auto; }
 .center { text-align: center; }
@@ -2696,7 +2696,7 @@ body.lightbox-open { overflow: hidden; }
   }
   .page-detailing .dx-highlights li span { white-space: normal; }
   .page-detailing .dx-highlights .dx-ico { width: 15px; height: 15px; }
-  .page-detailing .dx-services { padding: 12px 10px 14px; }
+  .page-detailing .dx-services { padding: 12px 24px 14px; }
   .page-detailing .dx-services-head { margin-bottom: 12px; }
   .page-detailing .dx-services-head h2 { font-size: 41px; }
   .page-detailing .dx-services-head .dx-deck {
@@ -4491,8 +4491,8 @@ body.lightbox-open { overflow: hidden; }
     margin-right: auto;
   }
   .page-detailing .dx-services {
-    padding-left: 0;
-    padding-right: 0;
+    padding-left: 40px;
+    padding-right: 40px;
     padding-bottom: 8px;
   }
   .home-feature {
@@ -4508,8 +4508,8 @@ body.lightbox-open { overflow: hidden; }
     max-width: none;
     margin-left: 0;
     margin-right: 0;
-    padding-left: max(24px, calc((100% - 1200px) / 2));
-    padding-right: max(24px, calc((100% - 1200px) / 2));
+    padding-left: calc(max(24px, (100% - 1200px) / 2) + 40px);
+    padding-right: calc(max(24px, (100% - 1200px) / 2) + 40px);
   }
   .page-detailing .dx-hero-copy {
     margin-left: max(24px, calc((100% - 1200px) / 2));
@@ -4531,8 +4531,8 @@ body.lightbox-open { overflow: hidden; }
   .home-standard,
   .home-visit,
   .page-bodykits .section.bodykit-why {
-    padding-left: calc(max(24px, (100% - 1200px) / 2) + 24px);
-    padding-right: calc(max(24px, (100% - 1200px) / 2) + 24px);
+    padding-left: calc(max(24px, (100% - 1200px) / 2) + 40px);
+    padding-right: calc(max(24px, (100% - 1200px) / 2) + 40px);
   }
   .home-projects {
     width: min(1200px, calc(100% - 48px));
@@ -4551,8 +4551,12 @@ body.lightbox-open { overflow: hidden; }
   .home-projects .project time,
   .home-projects .project h3,
   .home-projects .project p {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  body:has(.home-intro) .testimonial-section {
+    padding-left: 40px;
+    padding-right: 40px;
   }
 }
 
@@ -4680,14 +4684,26 @@ body.lightbox-open { overflow: hidden; }
     background-size: min(1200px, calc(100% - 48px)) 100%;
   }
 
+  .section,
+  .page-hero,
+  .page-title,
+  .contact-intro,
+  .about-intro,
+  .about-split,
+  .blog-intro,
+  .blog-grid {
+    padding-left: calc(max(24px, (100% - 1200px) / 2) + 40px);
+    padding-right: calc(max(24px, (100% - 1200px) / 2) + 40px);
+  }
+
   .section.mist {
     background-color: transparent;
     background-image: linear-gradient(#f3f3f3, #f3f3f3);
     background-repeat: no-repeat;
     background-position: center top;
     background-size: min(1200px, calc(100% - 48px)) 100%;
-    padding-left: calc(max(24px, (100% - 1200px) / 2) + 24px);
-    padding-right: calc(max(24px, (100% - 1200px) / 2) + 24px);
+    padding-left: calc(max(24px, (100% - 1200px) / 2) + 40px);
+    padding-right: calc(max(24px, (100% - 1200px) / 2) + 40px);
   }
 
   .ceramic-faq {
@@ -4696,13 +4712,13 @@ body.lightbox-open { overflow: hidden; }
     background-repeat: no-repeat;
     background-position: center top;
     background-size: min(1200px, calc(100% - 48px)) 100%;
-    padding-left: calc(max(24px, (100% - 1200px) / 2) + 24px);
-    padding-right: calc(max(24px, (100% - 1200px) / 2) + 24px);
+    padding-left: calc(max(24px, (100% - 1200px) / 2) + 40px);
+    padding-right: calc(max(24px, (100% - 1200px) / 2) + 40px);
   }
 
   .page-bodykits .ceramic-faq + .section {
-    padding-left: calc(max(24px, (100% - 1200px) / 2) + 24px);
-    padding-right: calc(max(24px, (100% - 1200px) / 2) + 24px);
+    padding-left: calc(max(24px, (100% - 1200px) / 2) + 40px);
+    padding-right: calc(max(24px, (100% - 1200px) / 2) + 40px);
   }
 
   .ceramic-page {
@@ -6065,28 +6081,28 @@ body.page-reviews { background: #0b0c0c; overflow-x: clip; }
 
 /* Thanks page only: keep the message 24px inside the centred column. */
 body.page-thanks .page-hero {
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: 40px;
+  padding-right: 40px;
 }
 @media (min-width: 1367px) {
   body.page-thanks .page-hero {
-    padding-left: calc(max(24px, (100% - 1200px) / 2) + 24px);
-    padding-right: calc(max(24px, (100% - 1200px) / 2) + 24px);
+    padding-left: calc(max(24px, (100% - 1200px) / 2) + 40px);
+    padding-right: calc(max(24px, (100% - 1200px) / 2) + 40px);
   }
 }
 
-/* Article posts and the booking policy: 24px inset inside the content column.
+/* Article posts and the booking policy: inset inside the content column.
    The article hero stays a sibling, full width of the white column. */
 main > .article-hero + article.section,
 body.page-policy main > article.section {
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: 40px;
+  padding-right: 40px;
 }
 @media (min-width: 1367px) {
   main > .article-hero + article.section,
   body.page-policy main > article.section {
-    padding-left: calc(max(24px, (100% - 1200px) / 2) + 24px);
-    padding-right: calc(max(24px, (100% - 1200px) / 2) + 24px);
+    padding-left: calc(max(24px, (100% - 1200px) / 2) + 40px);
+    padding-right: calc(max(24px, (100% - 1200px) / 2) + 40px);
   }
 }
 
@@ -6587,13 +6603,16 @@ body:has(.home-intro) .home-projects time {
   body:has(.home-intro) .home-intro,
   body:has(.home-intro) .home-standard,
   body:has(.home-intro) .home-visit {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 40px;
+    padding-right: 40px;
   }
-  body:has(.home-intro) .home-projects,
-  body:has(.home-intro) .testimonial-section {
+  body:has(.home-intro) .home-projects {
     padding-left: 0;
     padding-right: 0;
+  }
+  body:has(.home-intro) .testimonial-section {
+    padding-left: 40px;
+    padding-right: 40px;
   }
 }
 
@@ -6610,19 +6629,19 @@ body:has(.home-intro) .home-projects .project-grid {
 @media (min-width: 1367px) {
   body:has(.home-intro) .home-feature,
   body:has(.home-intro) .home-projects {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 40px;
+    padding-right: 40px;
   }
 }
 @media (min-width: 1367px) {
   body:has(.home-intro) .home-feature:has(> img[src="/images/porsche.jpg"]),
   body:has(.home-intro) .home-feature:has(> img[src="/images/bodykits.jpg"]) {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 40px;
+    padding-right: 40px;
   }
   body:has(.home-intro) .home-feature.reverse:has(> img[src="/images/revuelto.jpg"]) {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 40px;
+    padding-right: 40px;
   }
 }
 
