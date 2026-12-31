@@ -964,7 +964,7 @@ textarea { min-height: 140px; resize: vertical; }
 .site-footer {
   background: var(--black);
   color: var(--white);
-  padding: 36px 20px 20px;
+  padding: 36px 20px 88px;
 }
 .site-footer p,
 .site-footer li,
